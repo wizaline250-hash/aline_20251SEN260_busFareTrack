@@ -1,11 +1,4 @@
-﻿-- =============================================================================
--- Project: busFareTrack (Kigali Transit & Bus Fare Monitoring System)
--- File:    database/backup/02_rman_full_backup.rman
--- Usage:   rman target / @02_rman_full_backup.rman
--- Purpose: Full RMAN backup of CDB, ARCHIVELOGs, and PDB b_20251sen260_aline_bft_db
--- =============================================================================
-
-CONFIGURE CONTROLFILE AUTOBACKUP ON;
+﻿CONFIGURE CONTROLFILE AUTOBACKUP ON;
 CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 7 DAYS;
 
 RUN {
@@ -15,28 +8,14 @@ RUN {
     CROSSCHECK BACKUP;
     CROSSCHECK ARCHIVELOG ALL;
 
-    -- Full backup of database including pluggable database b_20251sen260_aline_bft_db
     BACKUP AS COMPRESSED BACKUPSET
-        DATABASE
-        PLUS ARCHIVELOG
-        DELETE INPUT;
+        PLUGGABLE DATABASE b_20251sen260_aline_bft_db
+        PLUS ARCHIVELOG;
 
     BACKUP CURRENT CONTROLFILE;
     BACKUP SPFILE;
 
     RELEASE CHANNEL ch1;
-}
-
--- Backup specifically targeted to PDB b_20251sen260_aline_bft_db
-RUN {
-    ALLOCATE CHANNEL ch_pdb DEVICE TYPE DISK
-        FORMAT 'C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\backups\rman\pdb_bft_%U.bkp';
-
-    BACKUP AS COMPRESSED BACKUPSET
-        PLUGGABLE DATABASE b_20251sen260_aline_bft_db
-        PLUS ARCHIVELOG;
-
-    RELEASE CHANNEL ch_pdb;
 }
 
 LIST BACKUP SUMMARY;
