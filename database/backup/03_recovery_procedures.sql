@@ -1,4 +1,14 @@
-﻿-- =============================================================================
+/* =============================================================================
+   Name:         Uwimana Aline
+   Student ID:   20251SEN260
+   Group:        B
+   Project:      busFareTrack (Public Bus Trip and Fare/Revenue Monitor)
+   PDB / Schema: b_20251sen260_aline_bft_db / ALINE_ADMIN
+   Script:       database/backup/03_recovery_procedures.sql
+   Purpose:      Reference recovery scenarios (table recovery, PDB PITR, flashback)
+   ============================================================================= */
+
+-- =============================================================================
 -- Project: busFareTrack (Kigali Transit & Bus Fare Monitoring System)
 -- PDB:     b_20251sen260_aline_bft_db
 -- Schema:  ALINE_ADMIN

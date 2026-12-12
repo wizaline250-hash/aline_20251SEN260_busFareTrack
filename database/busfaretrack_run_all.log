@@ -1,0 +1,2875 @@
+SQL> 
+SQL> @@ddl/01_create_tables.sql
+SQL> /* =============================================================================
+SQL>   Name:         Uwimana Aline
+SQL>   Student ID:   20251SEN260
+SQL>   Group:        B
+SQL>   Project:      busFareTrack (Public Bus Trip and Fare/Revenue Monitor)
+SQL>   PDB / Schema: b_20251sen260_aline_bft_db / ALINE_ADMIN
+SQL>   Script:       database/ddl/01_create_tables.sql
+SQL>   Purpose:      Task 3: create all tables in BFT_DATA, parents before children; every NOT NULL is named (nn_<table>_<column>).
+SQL>   ============================================================================= */
+SQL> 
+SQL> SET ECHO ON
+SQL> SET SERVEROUTPUT ON
+SQL> 
+SQL> SELECT SYS_CONTEXT('USERENV','CON_NAME') AS pdb, SYS_CONTEXT('USERENV','SESSION_USER') AS db_user, SYSTIMESTAMP AS run_at FROM dual;
+
+PDB
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+DB_USER
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+RUN_AT                                
+--------------------------------------
+B_20251SEN260_ALINE_BFT_DB                                                                                                                                                          
+ALINE_ADMIN                                                                                                                                                                         
+12-DEC-26 09.36.50.837000000 PM +02:00
+
+
+SQL> 
+SQL> -- Bus operators licensed in Kigali (KBS, RFTC, Royal Express) - one row per operator from agency.txt.
+SQL> CREATE TABLE agency (
+  2      agency_id             NUMBER(3) CONSTRAINT nn_agency_agency_id NOT NULL,
+  3      agency_name           VARCHAR2(60) CONSTRAINT nn_agency_agency_name NOT NULL,
+  4      agency_url            VARCHAR2(200),
+  5      agency_timezone       VARCHAR2(40) DEFAULT 'Africa/Kigali' CONSTRAINT nn_agency_agency_timezone NOT NULL
+  6  ) TABLESPACE bft_data;
+
+Error starting at line : 17 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\01_create_tables.sql
+In command -
+CREATE TABLE agency (
+    agency_id             NUMBER(3) CONSTRAINT nn_agency_agency_id NOT NULL,
+    agency_name           VARCHAR2(60) CONSTRAINT nn_agency_agency_name NOT NULL,
+    agency_url            VARCHAR2(200),
+    agency_timezone       VARCHAR2(40) DEFAULT 'Africa/Kigali' CONSTRAINT nn_agency_agency_timezone NOT NULL
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> -- Service patterns (weekday vs weekend) that trips follow, from calendar.txt.
+SQL> CREATE TABLE calendar (
+  2      service_id            NUMBER(2) CONSTRAINT nn_calendar_service_id NOT NULL,
+  3      monday                NUMBER(1) CONSTRAINT nn_calendar_monday NOT NULL,
+  4      tuesday               NUMBER(1) CONSTRAINT nn_calendar_tuesday NOT NULL,
+  5      wednesday             NUMBER(1) CONSTRAINT nn_calendar_wednesday NOT NULL,
+  6      thursday              NUMBER(1) CONSTRAINT nn_calendar_thursday NOT NULL,
+  7      friday                NUMBER(1) CONSTRAINT nn_calendar_friday NOT NULL,
+  8      saturday              NUMBER(1) CONSTRAINT nn_calendar_saturday NOT NULL,
+  9      sunday                NUMBER(1) CONSTRAINT nn_calendar_sunday NOT NULL,
+ 10      start_date            DATE CONSTRAINT nn_calendar_start_date NOT NULL,
+ 11      end_date              DATE CONSTRAINT nn_calendar_end_date NOT NULL
+ 12  ) TABLESPACE bft_data;
+
+Error starting at line : 25 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\01_create_tables.sql
+In command -
+CREATE TABLE calendar (
+    service_id            NUMBER(2) CONSTRAINT nn_calendar_service_id NOT NULL,
+    monday                NUMBER(1) CONSTRAINT nn_calendar_monday NOT NULL,
+    tuesday               NUMBER(1) CONSTRAINT nn_calendar_tuesday NOT NULL,
+    wednesday             NUMBER(1) CONSTRAINT nn_calendar_wednesday NOT NULL,
+    thursday              NUMBER(1) CONSTRAINT nn_calendar_thursday NOT NULL,
+    friday                NUMBER(1) CONSTRAINT nn_calendar_friday NOT NULL,
+    saturday              NUMBER(1) CONSTRAINT nn_calendar_saturday NOT NULL,
+    sunday                NUMBER(1) CONSTRAINT nn_calendar_sunday NOT NULL,
+    start_date            DATE CONSTRAINT nn_calendar_start_date NOT NULL,
+    end_date              DATE CONSTRAINT nn_calendar_end_date NOT NULL
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> -- Bus routes (e.g. 101 Remera-CBD) from routes.txt.
+SQL> CREATE TABLE routes (
+  2      route_id              NUMBER(5) CONSTRAINT nn_routes_route_id NOT NULL,
+  3      agency_id             NUMBER(3) CONSTRAINT nn_routes_agency_id NOT NULL,
+  4      route_short_name      VARCHAR2(10) CONSTRAINT nn_routes_route_short_name NOT NULL,
+  5      route_long_name       VARCHAR2(100) CONSTRAINT nn_routes_route_long_name NOT NULL,
+  6      route_type            NUMBER(2) DEFAULT 3 CONSTRAINT nn_routes_route_type NOT NULL,
+  7      route_desc            VARCHAR2(200)
+  8  ) TABLESPACE bft_data;
+
+Error starting at line : 39 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\01_create_tables.sql
+In command -
+CREATE TABLE routes (
+    route_id              NUMBER(5) CONSTRAINT nn_routes_route_id NOT NULL,
+    agency_id             NUMBER(3) CONSTRAINT nn_routes_agency_id NOT NULL,
+    route_short_name      VARCHAR2(10) CONSTRAINT nn_routes_route_short_name NOT NULL,
+    route_long_name       VARCHAR2(100) CONSTRAINT nn_routes_route_long_name NOT NULL,
+    route_type            NUMBER(2) DEFAULT 3 CONSTRAINT nn_routes_route_type NOT NULL,
+    route_desc            VARCHAR2(200)
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> -- Physical bus stops with coordinates, from stops.txt (2,607 rows).
+SQL> CREATE TABLE stops (
+  2      stop_id               NUMBER(10) CONSTRAINT nn_stops_stop_id NOT NULL,
+  3      stop_name             VARCHAR2(100) CONSTRAINT nn_stops_stop_name NOT NULL,
+  4      is_named              CHAR(1) DEFAULT 'Y' CONSTRAINT nn_stops_is_named NOT NULL,
+  5      stop_lat              NUMBER(9,6) CONSTRAINT nn_stops_stop_lat NOT NULL,
+  6      stop_lon              NUMBER(9,6) CONSTRAINT nn_stops_stop_lon NOT NULL
+  7  ) TABLESPACE bft_data;
+
+Error starting at line : 49 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\01_create_tables.sql
+In command -
+CREATE TABLE stops (
+    stop_id               NUMBER(10) CONSTRAINT nn_stops_stop_id NOT NULL,
+    stop_name             VARCHAR2(100) CONSTRAINT nn_stops_stop_name NOT NULL,
+    is_named              CHAR(1) DEFAULT 'Y' CONSTRAINT nn_stops_is_named NOT NULL,
+    stop_lat              NUMBER(9,6) CONSTRAINT nn_stops_stop_lat NOT NULL,
+    stop_lon              NUMBER(9,6) CONSTRAINT nn_stops_stop_lon NOT NULL
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> -- Fare tiers (price, currency, payment rules) from fare_attributes.txt (49 rows).
+SQL> CREATE TABLE fare_attributes (
+  2      fare_id               NUMBER(5) CONSTRAINT nn_fare_attributes_fare_id NOT NULL,
+  3      price                 NUMBER(8,2) CONSTRAINT nn_fare_attributes_price NOT NULL,
+  4      currency_type         CHAR(3) DEFAULT 'RWF' CONSTRAINT nn_fare_attributes_currency_type NOT NULL,
+  5      payment_method        NUMBER(1) CONSTRAINT nn_fare_attributes_payment_method NOT NULL,
+  6      transfers             NUMBER(1) CONSTRAINT nn_fare_attributes_transfers NOT NULL,
+  7      agency_id             NUMBER(3) CONSTRAINT nn_fare_attributes_agency_id NOT NULL
+  8  ) TABLESPACE bft_data;
+
+Error starting at line : 58 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\01_create_tables.sql
+In command -
+CREATE TABLE fare_attributes (
+    fare_id               NUMBER(5) CONSTRAINT nn_fare_attributes_fare_id NOT NULL,
+    price                 NUMBER(8,2) CONSTRAINT nn_fare_attributes_price NOT NULL,
+    currency_type         CHAR(3) DEFAULT 'RWF' CONSTRAINT nn_fare_attributes_currency_type NOT NULL,
+    payment_method        NUMBER(1) CONSTRAINT nn_fare_attributes_payment_method NOT NULL,
+    transfers             NUMBER(1) CONSTRAINT nn_fare_attributes_transfers NOT NULL,
+    agency_id             NUMBER(3) CONSTRAINT nn_fare_attributes_agency_id NOT NULL
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> -- Junction table: which fare applies to which route (many-to-many), from fare_rules.txt.
+SQL> CREATE TABLE fare_rules (
+  2      fare_id               NUMBER(5) CONSTRAINT nn_fare_rules_fare_id NOT NULL,
+  3      route_id              NUMBER(5) CONSTRAINT nn_fare_rules_route_id NOT NULL
+  4  ) TABLESPACE bft_data;
+
+Error starting at line : 68 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\01_create_tables.sql
+In command -
+CREATE TABLE fare_rules (
+    fare_id               NUMBER(5) CONSTRAINT nn_fare_rules_fare_id NOT NULL,
+    route_id              NUMBER(5) CONSTRAINT nn_fare_rules_route_id NOT NULL
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> -- Scheduled journeys on a route (timetable level), from trips.txt (220 rows).
+SQL> CREATE TABLE trips (
+  2      trip_id               NUMBER(10) CONSTRAINT nn_trips_trip_id NOT NULL,
+  3      route_id              NUMBER(5) CONSTRAINT nn_trips_route_id NOT NULL,
+  4      service_id            NUMBER(2) CONSTRAINT nn_trips_service_id NOT NULL,
+  5      direction_id          NUMBER(1) CONSTRAINT nn_trips_direction_id NOT NULL,
+  6      shape_id              NUMBER(10)
+  7  ) TABLESPACE bft_data;
+
+Error starting at line : 74 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\01_create_tables.sql
+In command -
+CREATE TABLE trips (
+    trip_id               NUMBER(10) CONSTRAINT nn_trips_trip_id NOT NULL,
+    route_id              NUMBER(5) CONSTRAINT nn_trips_route_id NOT NULL,
+    service_id            NUMBER(2) CONSTRAINT nn_trips_service_id NOT NULL,
+    direction_id          NUMBER(1) CONSTRAINT nn_trips_direction_id NOT NULL,
+    shape_id              NUMBER(10)
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> -- Ordered stops of each trip with scheduled times, from stop_times.txt (2,608 rows).
+SQL> CREATE TABLE stop_times (
+  2      trip_id               NUMBER(10) CONSTRAINT nn_stop_times_trip_id NOT NULL,
+  3      stop_sequence         NUMBER(3) CONSTRAINT nn_stop_times_stop_sequence NOT NULL,
+  4      stop_id               NUMBER(10) CONSTRAINT nn_stop_times_stop_id NOT NULL,
+  5      arrival_time          VARCHAR2(8) CONSTRAINT nn_stop_times_arrival_time NOT NULL,
+  6      departure_time        VARCHAR2(8) CONSTRAINT nn_stop_times_departure_time NOT NULL
+  7  ) TABLESPACE bft_data;
+
+Error starting at line : 83 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\01_create_tables.sql
+In command -
+CREATE TABLE stop_times (
+    trip_id               NUMBER(10) CONSTRAINT nn_stop_times_trip_id NOT NULL,
+    stop_sequence         NUMBER(3) CONSTRAINT nn_stop_times_stop_sequence NOT NULL,
+    stop_id               NUMBER(10) CONSTRAINT nn_stop_times_stop_id NOT NULL,
+    arrival_time          VARCHAR2(8) CONSTRAINT nn_stop_times_arrival_time NOT NULL,
+    departure_time        VARCHAR2(8) CONSTRAINT nn_stop_times_departure_time NOT NULL
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> -- How often a trip departs within a time window (headway), from frequencies.txt (220 rows).
+SQL> CREATE TABLE frequencies (
+  2      trip_id               NUMBER(10) CONSTRAINT nn_frequencies_trip_id NOT NULL,
+  3      start_time            VARCHAR2(8) CONSTRAINT nn_frequencies_start_time NOT NULL,
+  4      end_time              VARCHAR2(8) CONSTRAINT nn_frequencies_end_time NOT NULL,
+  5      headway_secs          NUMBER(5) CONSTRAINT nn_frequencies_headway_secs NOT NULL
+  6  ) TABLESPACE bft_data;
+
+Error starting at line : 92 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\01_create_tables.sql
+In command -
+CREATE TABLE frequencies (
+    trip_id               NUMBER(10) CONSTRAINT nn_frequencies_trip_id NOT NULL,
+    start_time            VARCHAR2(8) CONSTRAINT nn_frequencies_start_time NOT NULL,
+    end_time              VARCHAR2(8) CONSTRAINT nn_frequencies_end_time NOT NULL,
+    headway_secs          NUMBER(5) CONSTRAINT nn_frequencies_headway_secs NOT NULL
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> -- Buses owned by operators (SIMULATED - not in the GTFS feed).
+SQL> CREATE TABLE vehicles (
+  2      vehicle_id            NUMBER(6) GENERATED BY DEFAULT AS IDENTITY CONSTRAINT nn_vehicles_vehicle_id NOT NULL,
+  3      agency_id             NUMBER(3) CONSTRAINT nn_vehicles_agency_id NOT NULL,
+  4      plate_number          VARCHAR2(12) CONSTRAINT nn_vehicles_plate_number NOT NULL,
+  5      capacity              NUMBER(3) DEFAULT 30 CONSTRAINT nn_vehicles_capacity NOT NULL,
+  6      status                VARCHAR2(15) DEFAULT 'IN_SERVICE' CONSTRAINT nn_vehicles_status NOT NULL,
+  7      created_at            TIMESTAMP DEFAULT SYSTIMESTAMP CONSTRAINT nn_vehicles_created_at NOT NULL
+  8  ) TABLESPACE bft_data;
+
+Error starting at line : 100 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\01_create_tables.sql
+In command -
+CREATE TABLE vehicles (
+    vehicle_id            NUMBER(6) GENERATED BY DEFAULT AS IDENTITY CONSTRAINT nn_vehicles_vehicle_id NOT NULL,
+    agency_id             NUMBER(3) CONSTRAINT nn_vehicles_agency_id NOT NULL,
+    plate_number          VARCHAR2(12) CONSTRAINT nn_vehicles_plate_number NOT NULL,
+    capacity              NUMBER(3) DEFAULT 30 CONSTRAINT nn_vehicles_capacity NOT NULL,
+    status                VARCHAR2(15) DEFAULT 'IN_SERVICE' CONSTRAINT nn_vehicles_status NOT NULL,
+    created_at            TIMESTAMP DEFAULT SYSTIMESTAMP CONSTRAINT nn_vehicles_created_at NOT NULL
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> -- One real execution of a scheduled trip on one date by one bus (SIMULATED). Bridge between timetable and money.
+SQL> CREATE TABLE trip_runs (
+  2      run_id                NUMBER(10) GENERATED BY DEFAULT AS IDENTITY CONSTRAINT nn_trip_runs_run_id NOT NULL,
+  3      trip_id               NUMBER(10) CONSTRAINT nn_trip_runs_trip_id NOT NULL,
+  4      vehicle_id            NUMBER(6) CONSTRAINT nn_trip_runs_vehicle_id NOT NULL,
+  5      run_date              DATE CONSTRAINT nn_trip_runs_run_date NOT NULL,
+  6      run_status            VARCHAR2(12) DEFAULT 'SCHEDULED' CONSTRAINT nn_trip_runs_run_status NOT NULL,
+  7      expected_revenue_rwf  NUMBER(10,2) DEFAULT 0 CONSTRAINT nn_trip_runs_expected_revenue_rwf NOT NULL
+  8  ) TABLESPACE bft_data;
+
+Error starting at line : 110 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\01_create_tables.sql
+In command -
+CREATE TABLE trip_runs (
+    run_id                NUMBER(10) GENERATED BY DEFAULT AS IDENTITY CONSTRAINT nn_trip_runs_run_id NOT NULL,
+    trip_id               NUMBER(10) CONSTRAINT nn_trip_runs_trip_id NOT NULL,
+    vehicle_id            NUMBER(6) CONSTRAINT nn_trip_runs_vehicle_id NOT NULL,
+    run_date              DATE CONSTRAINT nn_trip_runs_run_date NOT NULL,
+    run_status            VARCHAR2(12) DEFAULT 'SCHEDULED' CONSTRAINT nn_trip_runs_run_status NOT NULL,
+    expected_revenue_rwf  NUMBER(10,2) DEFAULT 0 CONSTRAINT nn_trip_runs_expected_revenue_rwf NOT NULL
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> -- One smart-card fare validation on a trip run (SIMULATED; card ids are hashed).
+SQL> CREATE TABLE fare_transactions (
+  2      txn_id                NUMBER(12) GENERATED BY DEFAULT AS IDENTITY CONSTRAINT nn_fare_transactions_txn_id NOT NULL,
+  3      run_id                NUMBER(10) CONSTRAINT nn_fare_transactions_run_id NOT NULL,
+  4      fare_id               NUMBER(5) CONSTRAINT nn_fare_transactions_fare_id NOT NULL,
+  5      card_hash             VARCHAR2(64) CONSTRAINT nn_fare_transactions_card_hash NOT NULL,
+  6      validation_time       TIMESTAMP(0) CONSTRAINT nn_fare_transactions_validation_time NOT NULL,
+  7      amount_rwf            NUMBER(8,2) CONSTRAINT nn_fare_transactions_amount_rwf NOT NULL,
+  8      payment_channel       VARCHAR2(15) DEFAULT 'TAP_AND_GO' CONSTRAINT nn_fare_transactions_payment_channel NOT NULL,
+  9      txn_status            VARCHAR2(10) DEFAULT 'VALID' CONSTRAINT nn_fare_transactions_txn_status NOT NULL
+ 10  ) TABLESPACE bft_data;
+
+Error starting at line : 120 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\01_create_tables.sql
+In command -
+CREATE TABLE fare_transactions (
+    txn_id                NUMBER(12) GENERATED BY DEFAULT AS IDENTITY CONSTRAINT nn_fare_transactions_txn_id NOT NULL,
+    run_id                NUMBER(10) CONSTRAINT nn_fare_transactions_run_id NOT NULL,
+    fare_id               NUMBER(5) CONSTRAINT nn_fare_transactions_fare_id NOT NULL,
+    card_hash             VARCHAR2(64) CONSTRAINT nn_fare_transactions_card_hash NOT NULL,
+    validation_time       TIMESTAMP(0) CONSTRAINT nn_fare_transactions_validation_time NOT NULL,
+    amount_rwf            NUMBER(8,2) CONSTRAINT nn_fare_transactions_amount_rwf NOT NULL,
+    payment_channel       VARCHAR2(15) DEFAULT 'TAP_AND_GO' CONSTRAINT nn_fare_transactions_payment_channel NOT NULL,
+    txn_status            VARCHAR2(10) DEFAULT 'VALID' CONSTRAINT nn_fare_transactions_txn_status NOT NULL
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> -- Closed totals per day, route and bus, written by close_day.
+SQL> CREATE TABLE daily_revenue (
+  2      revenue_id            NUMBER(10) GENERATED BY DEFAULT AS IDENTITY CONSTRAINT nn_daily_revenue_revenue_id NOT NULL,
+  3      revenue_date          DATE CONSTRAINT nn_daily_revenue_revenue_date NOT NULL,
+  4      route_id              NUMBER(5) CONSTRAINT nn_daily_revenue_route_id NOT NULL,
+  5      vehicle_id            NUMBER(6) CONSTRAINT nn_daily_revenue_vehicle_id NOT NULL,
+  6      trip_count            NUMBER(5) DEFAULT 0 CONSTRAINT nn_daily_revenue_trip_count NOT NULL,
+  7      validation_count      NUMBER(7) DEFAULT 0 CONSTRAINT nn_daily_revenue_validation_count NOT NULL,
+  8      expected_revenue_rwf  NUMBER(12,2) DEFAULT 0 CONSTRAINT nn_daily_revenue_expected_revenue_rwf NOT NULL,
+  9      actual_revenue_rwf    NUMBER(12,2) DEFAULT 0 CONSTRAINT nn_daily_revenue_actual_revenue_rwf NOT NULL,
+ 10      variance_rwf          NUMBER(12,2) DEFAULT 0 CONSTRAINT nn_daily_revenue_variance_rwf NOT NULL,
+ 11      is_closed             CHAR(1) DEFAULT 'N' CONSTRAINT nn_daily_revenue_is_closed NOT NULL,
+ 12      closed_at             TIMESTAMP
+ 13  ) TABLESPACE bft_data;
+
+Error starting at line : 132 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\01_create_tables.sql
+In command -
+CREATE TABLE daily_revenue (
+    revenue_id            NUMBER(10) GENERATED BY DEFAULT AS IDENTITY CONSTRAINT nn_daily_revenue_revenue_id NOT NULL,
+    revenue_date          DATE CONSTRAINT nn_daily_revenue_revenue_date NOT NULL,
+    route_id              NUMBER(5) CONSTRAINT nn_daily_revenue_route_id NOT NULL,
+    vehicle_id            NUMBER(6) CONSTRAINT nn_daily_revenue_vehicle_id NOT NULL,
+    trip_count            NUMBER(5) DEFAULT 0 CONSTRAINT nn_daily_revenue_trip_count NOT NULL,
+    validation_count      NUMBER(7) DEFAULT 0 CONSTRAINT nn_daily_revenue_validation_count NOT NULL,
+    expected_revenue_rwf  NUMBER(12,2) DEFAULT 0 CONSTRAINT nn_daily_revenue_expected_revenue_rwf NOT NULL,
+    actual_revenue_rwf    NUMBER(12,2) DEFAULT 0 CONSTRAINT nn_daily_revenue_actual_revenue_rwf NOT NULL,
+    variance_rwf          NUMBER(12,2) DEFAULT 0 CONSTRAINT nn_daily_revenue_variance_rwf NOT NULL,
+    is_closed             CHAR(1) DEFAULT 'N' CONSTRAINT nn_daily_revenue_is_closed NOT NULL,
+    closed_at             TIMESTAMP
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> -- Flags raised when actual revenue is below expected.
+SQL> CREATE TABLE revenue_alerts (
+  2      alert_id              NUMBER(10) GENERATED BY DEFAULT AS IDENTITY CONSTRAINT nn_revenue_alerts_alert_id NOT NULL,
+  3      alert_date            DATE CONSTRAINT nn_revenue_alerts_alert_date NOT NULL,
+  4      route_id              NUMBER(5) CONSTRAINT nn_revenue_alerts_route_id NOT NULL,
+  5      vehicle_id            NUMBER(6) CONSTRAINT nn_revenue_alerts_vehicle_id NOT NULL,
+  6      run_id                NUMBER(10),
+  7      expected_revenue_rwf  NUMBER(12,2) CONSTRAINT nn_revenue_alerts_expected_revenue_rwf NOT NULL,
+  8      actual_revenue_rwf    NUMBER(12,2) CONSTRAINT nn_revenue_alerts_actual_revenue_rwf NOT NULL,
+  9      shortfall_rwf         NUMBER(12,2) CONSTRAINT nn_revenue_alerts_shortfall_rwf NOT NULL,
+ 10      severity              VARCHAR2(10) DEFAULT 'MEDIUM' CONSTRAINT nn_revenue_alerts_severity NOT NULL,
+ 11      alert_status          VARCHAR2(15) DEFAULT 'OPEN' CONSTRAINT nn_revenue_alerts_alert_status NOT NULL,
+ 12      notes                 VARCHAR2(255),
+ 13      created_at            TIMESTAMP DEFAULT SYSTIMESTAMP CONSTRAINT nn_revenue_alerts_created_at NOT NULL
+ 14  ) TABLESPACE bft_data;
+
+Error starting at line : 147 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\01_create_tables.sql
+In command -
+CREATE TABLE revenue_alerts (
+    alert_id              NUMBER(10) GENERATED BY DEFAULT AS IDENTITY CONSTRAINT nn_revenue_alerts_alert_id NOT NULL,
+    alert_date            DATE CONSTRAINT nn_revenue_alerts_alert_date NOT NULL,
+    route_id              NUMBER(5) CONSTRAINT nn_revenue_alerts_route_id NOT NULL,
+    vehicle_id            NUMBER(6) CONSTRAINT nn_revenue_alerts_vehicle_id NOT NULL,
+    run_id                NUMBER(10),
+    expected_revenue_rwf  NUMBER(12,2) CONSTRAINT nn_revenue_alerts_expected_revenue_rwf NOT NULL,
+    actual_revenue_rwf    NUMBER(12,2) CONSTRAINT nn_revenue_alerts_actual_revenue_rwf NOT NULL,
+    shortfall_rwf         NUMBER(12,2) CONSTRAINT nn_revenue_alerts_shortfall_rwf NOT NULL,
+    severity              VARCHAR2(10) DEFAULT 'MEDIUM' CONSTRAINT nn_revenue_alerts_severity NOT NULL,
+    alert_status          VARCHAR2(15) DEFAULT 'OPEN' CONSTRAINT nn_revenue_alerts_alert_status NOT NULL,
+    notes                 VARCHAR2(255),
+    created_at            TIMESTAMP DEFAULT SYSTIMESTAMP CONSTRAINT nn_revenue_alerts_created_at NOT NULL
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> -- Who tried what, when, and whether it was ALLOWED or DENIED (never updated).
+SQL> CREATE TABLE audit_log (
+  2      audit_id              NUMBER(12) GENERATED BY DEFAULT AS IDENTITY CONSTRAINT nn_audit_log_audit_id NOT NULL,
+  3      event_time            TIMESTAMP DEFAULT SYSTIMESTAMP CONSTRAINT nn_audit_log_event_time NOT NULL,
+  4      db_user               VARCHAR2(60) DEFAULT SYS_CONTEXT('USERENV','SESSION_USER') CONSTRAINT nn_audit_log_db_user NOT NULL,
+  5      object_name           VARCHAR2(40) CONSTRAINT nn_audit_log_object_name NOT NULL,
+  6      action_type           VARCHAR2(20) CONSTRAINT nn_audit_log_action_type NOT NULL,
+  7      target_key            VARCHAR2(80),
+  8      result                VARCHAR2(7) CONSTRAINT nn_audit_log_result NOT NULL,
+  9      detail_message        VARCHAR2(255)
+ 10  ) TABLESPACE bft_data;
+
+Error starting at line : 163 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\01_create_tables.sql
+In command -
+CREATE TABLE audit_log (
+    audit_id              NUMBER(12) GENERATED BY DEFAULT AS IDENTITY CONSTRAINT nn_audit_log_audit_id NOT NULL,
+    event_time            TIMESTAMP DEFAULT SYSTIMESTAMP CONSTRAINT nn_audit_log_event_time NOT NULL,
+    db_user               VARCHAR2(60) DEFAULT SYS_CONTEXT('USERENV','SESSION_USER') CONSTRAINT nn_audit_log_db_user NOT NULL,
+    object_name           VARCHAR2(40) CONSTRAINT nn_audit_log_object_name NOT NULL,
+    action_type           VARCHAR2(20) CONSTRAINT nn_audit_log_action_type NOT NULL,
+    target_key            VARCHAR2(80),
+    result                VARCHAR2(7) CONSTRAINT nn_audit_log_result NOT NULL,
+    detail_message        VARCHAR2(255)
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> -- Public holidays that block data changes (Phase VI).
+SQL> CREATE TABLE holidays (
+  2      holiday_id            NUMBER(6) GENERATED BY DEFAULT AS IDENTITY CONSTRAINT nn_holidays_holiday_id NOT NULL,
+  3      holiday_date          DATE CONSTRAINT nn_holidays_holiday_date NOT NULL,
+  4      holiday_name          VARCHAR2(80) CONSTRAINT nn_holidays_holiday_name NOT NULL
+  5  ) TABLESPACE bft_data;
+
+Error starting at line : 175 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\01_create_tables.sql
+In command -
+CREATE TABLE holidays (
+    holiday_id            NUMBER(6) GENERATED BY DEFAULT AS IDENTITY CONSTRAINT nn_holidays_holiday_id NOT NULL,
+    holiday_date          DATE CONSTRAINT nn_holidays_holiday_date NOT NULL,
+    holiday_name          VARCHAR2(80) CONSTRAINT nn_holidays_holiday_name NOT NULL
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> -- Business parameters kept out of the code (fare cap, alert thresholds, test mode).
+SQL> CREATE TABLE settings (
+  2      setting_key           VARCHAR2(40) CONSTRAINT nn_settings_setting_key NOT NULL,
+  3      setting_value         VARCHAR2(100) CONSTRAINT nn_settings_setting_value NOT NULL,
+  4      description           VARCHAR2(200)
+  5  ) TABLESPACE bft_data;
+
+Error starting at line : 182 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\01_create_tables.sql
+In command -
+CREATE TABLE settings (
+    setting_key           VARCHAR2(40) CONSTRAINT nn_settings_setting_key NOT NULL,
+    setting_value         VARCHAR2(100) CONSTRAINT nn_settings_setting_value NOT NULL,
+    description           VARCHAR2(200)
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> SELECT table_name, tablespace_name FROM user_tables WHERE table_name IN ('AGENCY','CALENDAR','ROUTES','STOPS','FARE_ATTRIBUTES','FARE_RULES','TRIPS','STOP_TIMES','FREQUENCIES','VEHICLES','TRIP_RUNS','FARE_TRANSACTIONS','DAILY_REVENUE','REVENUE_ALERTS','AUDIT_LOG','HOLIDAYS','SETTINGS') ORDER BY table_name;
+
+TABLE_NAME           TABLESPACE_NAME               
+-------------------- ------------------------------
+AGENCY               BFT_DATA                      
+AUDIT_LOG            BFT_DATA                      
+CALENDAR             BFT_DATA                      
+DAILY_REVENUE        BFT_DATA                      
+FARE_ATTRIBUTES      BFT_DATA                      
+FARE_RULES           BFT_DATA                      
+FARE_TRANSACTIONS    BFT_DATA                      
+FREQUENCIES          BFT_DATA                      
+HOLIDAYS             BFT_DATA                      
+REVENUE_ALERTS       BFT_DATA                      
+ROUTES               BFT_DATA                      
+SETTINGS             BFT_DATA                      
+STOPS                BFT_DATA                      
+STOP_TIMES           BFT_DATA                      
+TRIPS                BFT_DATA                      
+TRIP_RUNS            BFT_DATA                      
+VEHICLES             BFT_DATA                      
+
+17 rows selected. 
+
+SQL> @@ddl/02_constraints.sql
+SQL> /* =============================================================================
+SQL>   Name:         Uwimana Aline
+SQL>   Student ID:   20251SEN260
+SQL>   Group:        B
+SQL>   Project:      busFareTrack (Public Bus Trip and Fare/Revenue Monitor)
+SQL>   PDB / Schema: b_20251sen260_aline_bft_db / ALINE_ADMIN
+SQL>   Script:       database/ddl/02_constraints.sql
+SQL>   Purpose:      Task 3/4: named PK, UNIQUE, FOREIGN KEY (with delete rules) and CHECK constraints, all ENABLE VALIDATE.
+SQL>   ============================================================================= */
+SQL> 
+SQL> SET ECHO ON
+SQL> 
+SQL> -- ===== PRIMARY KEYS (index stored in BFT_IDX) =====
+SQL> 
+SQL> ALTER TABLE agency ADD CONSTRAINT pk_agency PRIMARY KEY (agency_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 15 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE agency ADD CONSTRAINT pk_agency PRIMARY KEY (agency_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02260: table can have only one primary key
+
+https://docs.oracle.com/error-help/db/ora-02260/02260. 00000 -  "table can have only one primary key"
+*Cause:    Self-evident.
+*Action:   Remove the extra primary key.
+SQL> ALTER TABLE calendar ADD CONSTRAINT pk_calendar PRIMARY KEY (service_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 16 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE calendar ADD CONSTRAINT pk_calendar PRIMARY KEY (service_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02260: table can have only one primary key
+
+https://docs.oracle.com/error-help/db/ora-02260/02260. 00000 -  "table can have only one primary key"
+*Cause:    Self-evident.
+*Action:   Remove the extra primary key.
+SQL> ALTER TABLE routes ADD CONSTRAINT pk_routes PRIMARY KEY (route_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 17 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE routes ADD CONSTRAINT pk_routes PRIMARY KEY (route_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02260: table can have only one primary key
+
+https://docs.oracle.com/error-help/db/ora-02260/02260. 00000 -  "table can have only one primary key"
+*Cause:    Self-evident.
+*Action:   Remove the extra primary key.
+SQL> ALTER TABLE stops ADD CONSTRAINT pk_stops PRIMARY KEY (stop_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 18 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE stops ADD CONSTRAINT pk_stops PRIMARY KEY (stop_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02260: table can have only one primary key
+
+https://docs.oracle.com/error-help/db/ora-02260/02260. 00000 -  "table can have only one primary key"
+*Cause:    Self-evident.
+*Action:   Remove the extra primary key.
+SQL> ALTER TABLE fare_attributes ADD CONSTRAINT pk_fare_attributes PRIMARY KEY (fare_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 19 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE fare_attributes ADD CONSTRAINT pk_fare_attributes PRIMARY KEY (fare_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02260: table can have only one primary key
+
+https://docs.oracle.com/error-help/db/ora-02260/02260. 00000 -  "table can have only one primary key"
+*Cause:    Self-evident.
+*Action:   Remove the extra primary key.
+SQL> ALTER TABLE fare_rules ADD CONSTRAINT pk_fare_rules PRIMARY KEY (fare_id, route_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 20 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE fare_rules ADD CONSTRAINT pk_fare_rules PRIMARY KEY (fare_id, route_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02260: table can have only one primary key
+
+https://docs.oracle.com/error-help/db/ora-02260/02260. 00000 -  "table can have only one primary key"
+*Cause:    Self-evident.
+*Action:   Remove the extra primary key.
+SQL> ALTER TABLE trips ADD CONSTRAINT pk_trips PRIMARY KEY (trip_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 21 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE trips ADD CONSTRAINT pk_trips PRIMARY KEY (trip_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02260: table can have only one primary key
+
+https://docs.oracle.com/error-help/db/ora-02260/02260. 00000 -  "table can have only one primary key"
+*Cause:    Self-evident.
+*Action:   Remove the extra primary key.
+SQL> ALTER TABLE stop_times ADD CONSTRAINT pk_stop_times PRIMARY KEY (trip_id, stop_sequence) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 22 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE stop_times ADD CONSTRAINT pk_stop_times PRIMARY KEY (trip_id, stop_sequence) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02260: table can have only one primary key
+
+https://docs.oracle.com/error-help/db/ora-02260/02260. 00000 -  "table can have only one primary key"
+*Cause:    Self-evident.
+*Action:   Remove the extra primary key.
+SQL> ALTER TABLE frequencies ADD CONSTRAINT pk_frequencies PRIMARY KEY (trip_id, start_time) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 23 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE frequencies ADD CONSTRAINT pk_frequencies PRIMARY KEY (trip_id, start_time) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02260: table can have only one primary key
+
+https://docs.oracle.com/error-help/db/ora-02260/02260. 00000 -  "table can have only one primary key"
+*Cause:    Self-evident.
+*Action:   Remove the extra primary key.
+SQL> ALTER TABLE vehicles ADD CONSTRAINT pk_vehicles PRIMARY KEY (vehicle_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 24 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE vehicles ADD CONSTRAINT pk_vehicles PRIMARY KEY (vehicle_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02260: table can have only one primary key
+
+https://docs.oracle.com/error-help/db/ora-02260/02260. 00000 -  "table can have only one primary key"
+*Cause:    Self-evident.
+*Action:   Remove the extra primary key.
+SQL> ALTER TABLE trip_runs ADD CONSTRAINT pk_trip_runs PRIMARY KEY (run_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 25 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE trip_runs ADD CONSTRAINT pk_trip_runs PRIMARY KEY (run_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02260: table can have only one primary key
+
+https://docs.oracle.com/error-help/db/ora-02260/02260. 00000 -  "table can have only one primary key"
+*Cause:    Self-evident.
+*Action:   Remove the extra primary key.
+SQL> ALTER TABLE fare_transactions ADD CONSTRAINT pk_fare_transactions PRIMARY KEY (txn_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 26 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE fare_transactions ADD CONSTRAINT pk_fare_transactions PRIMARY KEY (txn_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02260: table can have only one primary key
+
+https://docs.oracle.com/error-help/db/ora-02260/02260. 00000 -  "table can have only one primary key"
+*Cause:    Self-evident.
+*Action:   Remove the extra primary key.
+SQL> ALTER TABLE daily_revenue ADD CONSTRAINT pk_daily_revenue PRIMARY KEY (revenue_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 27 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE daily_revenue ADD CONSTRAINT pk_daily_revenue PRIMARY KEY (revenue_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02260: table can have only one primary key
+
+https://docs.oracle.com/error-help/db/ora-02260/02260. 00000 -  "table can have only one primary key"
+*Cause:    Self-evident.
+*Action:   Remove the extra primary key.
+SQL> ALTER TABLE revenue_alerts ADD CONSTRAINT pk_revenue_alerts PRIMARY KEY (alert_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 28 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE revenue_alerts ADD CONSTRAINT pk_revenue_alerts PRIMARY KEY (alert_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02260: table can have only one primary key
+
+https://docs.oracle.com/error-help/db/ora-02260/02260. 00000 -  "table can have only one primary key"
+*Cause:    Self-evident.
+*Action:   Remove the extra primary key.
+SQL> ALTER TABLE audit_log ADD CONSTRAINT pk_audit_log PRIMARY KEY (audit_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 29 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE audit_log ADD CONSTRAINT pk_audit_log PRIMARY KEY (audit_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02260: table can have only one primary key
+
+https://docs.oracle.com/error-help/db/ora-02260/02260. 00000 -  "table can have only one primary key"
+*Cause:    Self-evident.
+*Action:   Remove the extra primary key.
+SQL> ALTER TABLE holidays ADD CONSTRAINT pk_holidays PRIMARY KEY (holiday_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 30 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE holidays ADD CONSTRAINT pk_holidays PRIMARY KEY (holiday_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02260: table can have only one primary key
+
+https://docs.oracle.com/error-help/db/ora-02260/02260. 00000 -  "table can have only one primary key"
+*Cause:    Self-evident.
+*Action:   Remove the extra primary key.
+SQL> ALTER TABLE settings ADD CONSTRAINT pk_settings PRIMARY KEY (setting_key) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 31 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE settings ADD CONSTRAINT pk_settings PRIMARY KEY (setting_key) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02260: table can have only one primary key
+
+https://docs.oracle.com/error-help/db/ora-02260/02260. 00000 -  "table can have only one primary key"
+*Cause:    Self-evident.
+*Action:   Remove the extra primary key.
+SQL> 
+SQL> -- ===== UNIQUE =====
+SQL> ALTER TABLE agency ADD CONSTRAINT uq_agency_agency_name UNIQUE (agency_name) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 34 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE agency ADD CONSTRAINT uq_agency_agency_name UNIQUE (agency_name) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02261: such unique or primary key already exists in the table
+
+https://docs.oracle.com/error-help/db/ora-02261/02261. 00000 -  "The unique or primary key already exists in the table."
+*Cause:    The unique or primary key value that was used already exists in the
+           table.
+*Action:   Remove the extra key or specify an unused value for the key.
+SQL> ALTER TABLE routes ADD CONSTRAINT uq_routes_route_short_name UNIQUE (route_short_name) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 35 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE routes ADD CONSTRAINT uq_routes_route_short_name UNIQUE (route_short_name) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02261: such unique or primary key already exists in the table
+
+https://docs.oracle.com/error-help/db/ora-02261/02261. 00000 -  "The unique or primary key already exists in the table."
+*Cause:    The unique or primary key value that was used already exists in the
+           table.
+*Action:   Remove the extra key or specify an unused value for the key.
+SQL> ALTER TABLE vehicles ADD CONSTRAINT uq_vehicles_plate_number UNIQUE (plate_number) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 36 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE vehicles ADD CONSTRAINT uq_vehicles_plate_number UNIQUE (plate_number) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02261: such unique or primary key already exists in the table
+
+https://docs.oracle.com/error-help/db/ora-02261/02261. 00000 -  "The unique or primary key already exists in the table."
+*Cause:    The unique or primary key value that was used already exists in the
+           table.
+*Action:   Remove the extra key or specify an unused value for the key.
+SQL> ALTER TABLE trip_runs ADD CONSTRAINT uq_trip_runs_trip_date UNIQUE (trip_id, run_date) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 37 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE trip_runs ADD CONSTRAINT uq_trip_runs_trip_date UNIQUE (trip_id, run_date) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02261: such unique or primary key already exists in the table
+
+https://docs.oracle.com/error-help/db/ora-02261/02261. 00000 -  "The unique or primary key already exists in the table."
+*Cause:    The unique or primary key value that was used already exists in the
+           table.
+*Action:   Remove the extra key or specify an unused value for the key.
+SQL> ALTER TABLE fare_transactions ADD CONSTRAINT uq_fare_transactions_tap UNIQUE (run_id, card_hash, validation_time) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 38 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE fare_transactions ADD CONSTRAINT uq_fare_transactions_tap UNIQUE (run_id, card_hash, validation_time) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02261: such unique or primary key already exists in the table
+
+https://docs.oracle.com/error-help/db/ora-02261/02261. 00000 -  "The unique or primary key already exists in the table."
+*Cause:    The unique or primary key value that was used already exists in the
+           table.
+*Action:   Remove the extra key or specify an unused value for the key.
+SQL> ALTER TABLE daily_revenue ADD CONSTRAINT uq_daily_revenue_day_route_vehicle UNIQUE (revenue_date, route_id, vehicle_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 39 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE daily_revenue ADD CONSTRAINT uq_daily_revenue_day_route_vehicle UNIQUE (revenue_date, route_id, vehicle_id) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02261: such unique or primary key already exists in the table
+
+https://docs.oracle.com/error-help/db/ora-02261/02261. 00000 -  "The unique or primary key already exists in the table."
+*Cause:    The unique or primary key value that was used already exists in the
+           table.
+*Action:   Remove the extra key or specify an unused value for the key.
+SQL> ALTER TABLE holidays ADD CONSTRAINT uq_holidays_holiday_date UNIQUE (holiday_date) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE;
+
+Error starting at line : 40 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE holidays ADD CONSTRAINT uq_holidays_holiday_date UNIQUE (holiday_date) USING INDEX TABLESPACE bft_idx ENABLE VALIDATE
+Error report -
+ORA-02261: such unique or primary key already exists in the table
+
+https://docs.oracle.com/error-help/db/ora-02261/02261. 00000 -  "The unique or primary key already exists in the table."
+*Cause:    The unique or primary key value that was used already exists in the
+           table.
+*Action:   Remove the extra key or specify an unused value for the key.
+SQL> 
+SQL> -- ===== FOREIGN KEYS (rule shown at the end of each line) =====
+SQL> ALTER TABLE routes ADD CONSTRAINT fk_routes_agency FOREIGN KEY (agency_id) REFERENCES agency (agency_id) ENABLE VALIDATE;
+
+Error starting at line : 43 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE routes ADD CONSTRAINT fk_routes_agency FOREIGN KEY (agency_id) REFERENCES agency (agency_id) ENABLE VALIDATE
+Error report -
+ORA-02275: such a referential constraint already exists in the table
+
+https://docs.oracle.com/error-help/db/ora-02275/02275. 00000 -  "such a referential constraint already exists in the table"
+*Cause:    Self-evident.
+*Action:   Remove the extra constraint.
+SQL>   -- NO ACTION
+SQL> ALTER TABLE fare_attributes ADD CONSTRAINT fk_fare_attributes_agency FOREIGN KEY (agency_id) REFERENCES agency (agency_id) ENABLE VALIDATE;
+
+Error starting at line : 44 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE fare_attributes ADD CONSTRAINT fk_fare_attributes_agency FOREIGN KEY (agency_id) REFERENCES agency (agency_id) ENABLE VALIDATE
+Error report -
+ORA-02275: such a referential constraint already exists in the table
+
+https://docs.oracle.com/error-help/db/ora-02275/02275. 00000 -  "such a referential constraint already exists in the table"
+*Cause:    Self-evident.
+*Action:   Remove the extra constraint.
+SQL>   -- NO ACTION
+SQL> ALTER TABLE fare_rules ADD CONSTRAINT fk_fare_rules_fare_attributes FOREIGN KEY (fare_id) REFERENCES fare_attributes (fare_id) ON DELETE CASCADE ENABLE VALIDATE;
+
+Error starting at line : 45 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE fare_rules ADD CONSTRAINT fk_fare_rules_fare_attributes FOREIGN KEY (fare_id) REFERENCES fare_attributes (fare_id) ON DELETE CASCADE ENABLE VALIDATE
+Error report -
+ORA-02275: such a referential constraint already exists in the table
+
+https://docs.oracle.com/error-help/db/ora-02275/02275. 00000 -  "such a referential constraint already exists in the table"
+*Cause:    Self-evident.
+*Action:   Remove the extra constraint.
+SQL>   -- CASCADE
+SQL> ALTER TABLE fare_rules ADD CONSTRAINT fk_fare_rules_routes FOREIGN KEY (route_id) REFERENCES routes (route_id) ON DELETE CASCADE ENABLE VALIDATE;
+
+Error starting at line : 46 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE fare_rules ADD CONSTRAINT fk_fare_rules_routes FOREIGN KEY (route_id) REFERENCES routes (route_id) ON DELETE CASCADE ENABLE VALIDATE
+Error report -
+ORA-02275: such a referential constraint already exists in the table
+
+https://docs.oracle.com/error-help/db/ora-02275/02275. 00000 -  "such a referential constraint already exists in the table"
+*Cause:    Self-evident.
+*Action:   Remove the extra constraint.
+SQL>   -- CASCADE
+SQL> ALTER TABLE trips ADD CONSTRAINT fk_trips_routes FOREIGN KEY (route_id) REFERENCES routes (route_id) ENABLE VALIDATE;
+
+Error starting at line : 47 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE trips ADD CONSTRAINT fk_trips_routes FOREIGN KEY (route_id) REFERENCES routes (route_id) ENABLE VALIDATE
+Error report -
+ORA-02275: such a referential constraint already exists in the table
+
+https://docs.oracle.com/error-help/db/ora-02275/02275. 00000 -  "such a referential constraint already exists in the table"
+*Cause:    Self-evident.
+*Action:   Remove the extra constraint.
+SQL>   -- NO ACTION
+SQL> ALTER TABLE trips ADD CONSTRAINT fk_trips_calendar FOREIGN KEY (service_id) REFERENCES calendar (service_id) ENABLE VALIDATE;
+
+Error starting at line : 48 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE trips ADD CONSTRAINT fk_trips_calendar FOREIGN KEY (service_id) REFERENCES calendar (service_id) ENABLE VALIDATE
+Error report -
+ORA-02275: such a referential constraint already exists in the table
+
+https://docs.oracle.com/error-help/db/ora-02275/02275. 00000 -  "such a referential constraint already exists in the table"
+*Cause:    Self-evident.
+*Action:   Remove the extra constraint.
+SQL>   -- NO ACTION
+SQL> ALTER TABLE stop_times ADD CONSTRAINT fk_stop_times_trips FOREIGN KEY (trip_id) REFERENCES trips (trip_id) ON DELETE CASCADE ENABLE VALIDATE;
+
+Error starting at line : 49 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE stop_times ADD CONSTRAINT fk_stop_times_trips FOREIGN KEY (trip_id) REFERENCES trips (trip_id) ON DELETE CASCADE ENABLE VALIDATE
+Error report -
+ORA-02275: such a referential constraint already exists in the table
+
+https://docs.oracle.com/error-help/db/ora-02275/02275. 00000 -  "such a referential constraint already exists in the table"
+*Cause:    Self-evident.
+*Action:   Remove the extra constraint.
+SQL>   -- CASCADE
+SQL> ALTER TABLE stop_times ADD CONSTRAINT fk_stop_times_stops FOREIGN KEY (stop_id) REFERENCES stops (stop_id) ENABLE VALIDATE;
+
+Error starting at line : 50 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE stop_times ADD CONSTRAINT fk_stop_times_stops FOREIGN KEY (stop_id) REFERENCES stops (stop_id) ENABLE VALIDATE
+Error report -
+ORA-02275: such a referential constraint already exists in the table
+
+https://docs.oracle.com/error-help/db/ora-02275/02275. 00000 -  "such a referential constraint already exists in the table"
+*Cause:    Self-evident.
+*Action:   Remove the extra constraint.
+SQL>   -- NO ACTION
+SQL> ALTER TABLE frequencies ADD CONSTRAINT fk_frequencies_trips FOREIGN KEY (trip_id) REFERENCES trips (trip_id) ON DELETE CASCADE ENABLE VALIDATE;
+
+Error starting at line : 51 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE frequencies ADD CONSTRAINT fk_frequencies_trips FOREIGN KEY (trip_id) REFERENCES trips (trip_id) ON DELETE CASCADE ENABLE VALIDATE
+Error report -
+ORA-02267: column type incompatible with referenced column type
+
+https://docs.oracle.com/error-help/db/ora-02267/02267. 00000 -  "column type incompatible with referenced column type"
+*Cause:    The data type or collation of the referencing column was
+           incompatible with the data type or collation of the referenced
+           column.
+*Action:   Select a compatible data type for the referencing column.
+           Also, the collation of a character column in a foreign key must
+           match the collation of the corresponding column in the primary
+           key.
+SQL>   -- CASCADE
+SQL> ALTER TABLE vehicles ADD CONSTRAINT fk_vehicles_agency FOREIGN KEY (agency_id) REFERENCES agency (agency_id) ENABLE VALIDATE;
+
+Error starting at line : 52 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE vehicles ADD CONSTRAINT fk_vehicles_agency FOREIGN KEY (agency_id) REFERENCES agency (agency_id) ENABLE VALIDATE
+Error report -
+ORA-02267: column type incompatible with referenced column type
+
+https://docs.oracle.com/error-help/db/ora-02267/02267. 00000 -  "column type incompatible with referenced column type"
+*Cause:    The data type or collation of the referencing column was
+           incompatible with the data type or collation of the referenced
+           column.
+*Action:   Select a compatible data type for the referencing column.
+           Also, the collation of a character column in a foreign key must
+           match the collation of the corresponding column in the primary
+           key.
+SQL>   -- NO ACTION
+SQL> ALTER TABLE trip_runs ADD CONSTRAINT fk_trip_runs_trips FOREIGN KEY (trip_id) REFERENCES trips (trip_id) ENABLE VALIDATE;
+
+Error starting at line : 53 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE trip_runs ADD CONSTRAINT fk_trip_runs_trips FOREIGN KEY (trip_id) REFERENCES trips (trip_id) ENABLE VALIDATE
+Error report -
+ORA-02267: column type incompatible with referenced column type
+
+https://docs.oracle.com/error-help/db/ora-02267/02267. 00000 -  "column type incompatible with referenced column type"
+*Cause:    The data type or collation of the referencing column was
+           incompatible with the data type or collation of the referenced
+           column.
+*Action:   Select a compatible data type for the referencing column.
+           Also, the collation of a character column in a foreign key must
+           match the collation of the corresponding column in the primary
+           key.
+SQL>   -- NO ACTION
+SQL> ALTER TABLE trip_runs ADD CONSTRAINT fk_trip_runs_vehicles FOREIGN KEY (vehicle_id) REFERENCES vehicles (vehicle_id) ENABLE VALIDATE;
+
+Error starting at line : 54 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE trip_runs ADD CONSTRAINT fk_trip_runs_vehicles FOREIGN KEY (vehicle_id) REFERENCES vehicles (vehicle_id) ENABLE VALIDATE
+Error report -
+ORA-02275: such a referential constraint already exists in the table
+
+https://docs.oracle.com/error-help/db/ora-02275/02275. 00000 -  "such a referential constraint already exists in the table"
+*Cause:    Self-evident.
+*Action:   Remove the extra constraint.
+SQL>   -- NO ACTION
+SQL> ALTER TABLE fare_transactions ADD CONSTRAINT fk_fare_transactions_trip_runs FOREIGN KEY (run_id) REFERENCES trip_runs (run_id) ENABLE VALIDATE;
+
+Error starting at line : 55 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE fare_transactions ADD CONSTRAINT fk_fare_transactions_trip_runs FOREIGN KEY (run_id) REFERENCES trip_runs (run_id) ENABLE VALIDATE
+Error report -
+ORA-02275: such a referential constraint already exists in the table
+
+https://docs.oracle.com/error-help/db/ora-02275/02275. 00000 -  "such a referential constraint already exists in the table"
+*Cause:    Self-evident.
+*Action:   Remove the extra constraint.
+SQL>   -- NO ACTION
+SQL> ALTER TABLE fare_transactions ADD CONSTRAINT fk_fare_transactions_fare_attributes FOREIGN KEY (fare_id) REFERENCES fare_attributes (fare_id) ENABLE VALIDATE;
+
+Error starting at line : 56 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE fare_transactions ADD CONSTRAINT fk_fare_transactions_fare_attributes FOREIGN KEY (fare_id) REFERENCES fare_attributes (fare_id) ENABLE VALIDATE
+Error report -
+ORA-02267: column type incompatible with referenced column type
+
+https://docs.oracle.com/error-help/db/ora-02267/02267. 00000 -  "column type incompatible with referenced column type"
+*Cause:    The data type or collation of the referencing column was
+           incompatible with the data type or collation of the referenced
+           column.
+*Action:   Select a compatible data type for the referencing column.
+           Also, the collation of a character column in a foreign key must
+           match the collation of the corresponding column in the primary
+           key.
+SQL>   -- NO ACTION
+SQL> ALTER TABLE daily_revenue ADD CONSTRAINT fk_daily_revenue_routes FOREIGN KEY (route_id) REFERENCES routes (route_id) ENABLE VALIDATE;
+
+Error starting at line : 57 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE daily_revenue ADD CONSTRAINT fk_daily_revenue_routes FOREIGN KEY (route_id) REFERENCES routes (route_id) ENABLE VALIDATE
+Error report -
+ORA-02267: column type incompatible with referenced column type
+
+https://docs.oracle.com/error-help/db/ora-02267/02267. 00000 -  "column type incompatible with referenced column type"
+*Cause:    The data type or collation of the referencing column was
+           incompatible with the data type or collation of the referenced
+           column.
+*Action:   Select a compatible data type for the referencing column.
+           Also, the collation of a character column in a foreign key must
+           match the collation of the corresponding column in the primary
+           key.
+SQL>   -- NO ACTION
+SQL> ALTER TABLE daily_revenue ADD CONSTRAINT fk_daily_revenue_vehicles FOREIGN KEY (vehicle_id) REFERENCES vehicles (vehicle_id) ENABLE VALIDATE;
+
+Error starting at line : 58 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE daily_revenue ADD CONSTRAINT fk_daily_revenue_vehicles FOREIGN KEY (vehicle_id) REFERENCES vehicles (vehicle_id) ENABLE VALIDATE
+Error report -
+ORA-02275: such a referential constraint already exists in the table
+
+https://docs.oracle.com/error-help/db/ora-02275/02275. 00000 -  "such a referential constraint already exists in the table"
+*Cause:    Self-evident.
+*Action:   Remove the extra constraint.
+SQL>   -- NO ACTION
+SQL> ALTER TABLE revenue_alerts ADD CONSTRAINT fk_revenue_alerts_routes FOREIGN KEY (route_id) REFERENCES routes (route_id) ENABLE VALIDATE;
+
+Error starting at line : 59 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE revenue_alerts ADD CONSTRAINT fk_revenue_alerts_routes FOREIGN KEY (route_id) REFERENCES routes (route_id) ENABLE VALIDATE
+Error report -
+ORA-02267: column type incompatible with referenced column type
+
+https://docs.oracle.com/error-help/db/ora-02267/02267. 00000 -  "column type incompatible with referenced column type"
+*Cause:    The data type or collation of the referencing column was
+           incompatible with the data type or collation of the referenced
+           column.
+*Action:   Select a compatible data type for the referencing column.
+           Also, the collation of a character column in a foreign key must
+           match the collation of the corresponding column in the primary
+           key.
+SQL>   -- NO ACTION
+SQL> ALTER TABLE revenue_alerts ADD CONSTRAINT fk_revenue_alerts_vehicles FOREIGN KEY (vehicle_id) REFERENCES vehicles (vehicle_id) ENABLE VALIDATE;
+
+Error starting at line : 60 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE revenue_alerts ADD CONSTRAINT fk_revenue_alerts_vehicles FOREIGN KEY (vehicle_id) REFERENCES vehicles (vehicle_id) ENABLE VALIDATE
+Error report -
+ORA-02275: such a referential constraint already exists in the table
+
+https://docs.oracle.com/error-help/db/ora-02275/02275. 00000 -  "such a referential constraint already exists in the table"
+*Cause:    Self-evident.
+*Action:   Remove the extra constraint.
+SQL>   -- NO ACTION
+SQL> ALTER TABLE revenue_alerts ADD CONSTRAINT fk_revenue_alerts_trip_runs FOREIGN KEY (run_id) REFERENCES trip_runs (run_id) ON DELETE SET NULL ENABLE VALIDATE;
+
+Error starting at line : 61 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE revenue_alerts ADD CONSTRAINT fk_revenue_alerts_trip_runs FOREIGN KEY (run_id) REFERENCES trip_runs (run_id) ON DELETE SET NULL ENABLE VALIDATE
+Error report -
+ORA-02275: such a referential constraint already exists in the table
+
+https://docs.oracle.com/error-help/db/ora-02275/02275. 00000 -  "such a referential constraint already exists in the table"
+*Cause:    Self-evident.
+*Action:   Remove the extra constraint.
+SQL>   -- SET NULL
+SQL> 
+SQL> -- ===== CHECK =====
+SQL> ALTER TABLE calendar ADD CONSTRAINT ck_calendar_days CHECK (monday IN (0,1) AND tuesday IN (0,1) AND wednesday IN (0,1) AND thursday IN (0,1) AND friday IN (0,1) AND saturday IN (0,1) AND sunday IN (0,1)) ENABLE VALIDATE;
+
+Error starting at line : 64 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE calendar ADD CONSTRAINT ck_calendar_days CHECK (monday IN (0,1) AND tuesday IN (0,1) AND wednesday IN (0,1) AND thursday IN (0,1) AND friday IN (0,1) AND saturday IN (0,1) AND sunday IN (0,1)) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE calendar ADD CONSTRAINT ck_calendar_end_date CHECK (end_date >= start_date) ENABLE VALIDATE;
+
+Error starting at line : 65 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE calendar ADD CONSTRAINT ck_calendar_end_date CHECK (end_date >= start_date) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE routes ADD CONSTRAINT ck_routes_route_type CHECK (route_type IN (3)) ENABLE VALIDATE;
+
+Error starting at line : 66 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE routes ADD CONSTRAINT ck_routes_route_type CHECK (route_type IN (3)) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE stops ADD CONSTRAINT ck_stops_is_named CHECK (is_named IN ('Y','N')) ENABLE VALIDATE;
+
+Error starting at line : 67 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE stops ADD CONSTRAINT ck_stops_is_named CHECK (is_named IN ('Y','N')) ENABLE VALIDATE
+Error report -
+ORA-00904: "IS_NAMED": invalid identifier
+
+https://docs.oracle.com/error-help/db/ora-00904/00904. 00000 -  "%s: invalid identifier"
+*Cause:    The identifier or column name entered was invalid.
+*Action:   Ensure the following
+SQL> ALTER TABLE stops ADD CONSTRAINT ck_stops_stop_lat CHECK (stop_lat BETWEEN -2.10 AND -1.80) ENABLE VALIDATE;
+
+Error starting at line : 68 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE stops ADD CONSTRAINT ck_stops_stop_lat CHECK (stop_lat BETWEEN -2.10 AND -1.80) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE stops ADD CONSTRAINT ck_stops_stop_lon CHECK (stop_lon BETWEEN 29.90 AND 30.30) ENABLE VALIDATE;
+
+Error starting at line : 69 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE stops ADD CONSTRAINT ck_stops_stop_lon CHECK (stop_lon BETWEEN 29.90 AND 30.30) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE fare_attributes ADD CONSTRAINT ck_fare_attributes_price CHECK (price > 0) ENABLE VALIDATE;
+
+Error starting at line : 70 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE fare_attributes ADD CONSTRAINT ck_fare_attributes_price CHECK (price > 0) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE fare_attributes ADD CONSTRAINT ck_fare_attributes_currency_type CHECK (currency_type = 'RWF') ENABLE VALIDATE;
+
+Error starting at line : 71 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE fare_attributes ADD CONSTRAINT ck_fare_attributes_currency_type CHECK (currency_type = 'RWF') ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE fare_attributes ADD CONSTRAINT ck_fare_attributes_payment_method CHECK (payment_method IN (0,1)) ENABLE VALIDATE;
+
+Error starting at line : 72 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE fare_attributes ADD CONSTRAINT ck_fare_attributes_payment_method CHECK (payment_method IN (0,1)) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE fare_attributes ADD CONSTRAINT ck_fare_attributes_transfers CHECK (transfers IN (0,1,2)) ENABLE VALIDATE;
+
+Error starting at line : 73 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE fare_attributes ADD CONSTRAINT ck_fare_attributes_transfers CHECK (transfers IN (0,1,2)) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE trips ADD CONSTRAINT ck_trips_direction_id CHECK (direction_id IN (0,1)) ENABLE VALIDATE;
+
+Error starting at line : 74 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE trips ADD CONSTRAINT ck_trips_direction_id CHECK (direction_id IN (0,1)) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE stop_times ADD CONSTRAINT ck_stop_times_stop_sequence CHECK (stop_sequence > 0) ENABLE VALIDATE;
+
+Error starting at line : 75 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE stop_times ADD CONSTRAINT ck_stop_times_stop_sequence CHECK (stop_sequence > 0) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE stop_times ADD CONSTRAINT ck_stop_times_arrival_time CHECK (REGEXP_LIKE(arrival_time, '^[0-9]{2}:[0-5][0-9]:[0-5][0-9]$')) ENABLE VALIDATE;
+
+Error starting at line : 76 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE stop_times ADD CONSTRAINT ck_stop_times_arrival_time CHECK (REGEXP_LIKE(arrival_time, '^[0-9]{2}:[0-5][0-9]:[0-5][0-9]$')) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE stop_times ADD CONSTRAINT ck_stop_times_departure_time CHECK (REGEXP_LIKE(departure_time, '^[0-9]{2}:[0-5][0-9]:[0-5][0-9]$') AND departure_time >= arrival_time) ENABLE VALIDATE;
+
+Error starting at line : 77 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE stop_times ADD CONSTRAINT ck_stop_times_departure_time CHECK (REGEXP_LIKE(departure_time, '^[0-9]{2}:[0-5][0-9]:[0-5][0-9]$') AND departure_time >= arrival_time) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE frequencies ADD CONSTRAINT ck_frequencies_headway_secs CHECK (headway_secs > 0) ENABLE VALIDATE;
+
+Error starting at line : 78 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE frequencies ADD CONSTRAINT ck_frequencies_headway_secs CHECK (headway_secs > 0) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE frequencies ADD CONSTRAINT ck_frequencies_end_time CHECK (end_time > start_time) ENABLE VALIDATE;
+
+Error starting at line : 79 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE frequencies ADD CONSTRAINT ck_frequencies_end_time CHECK (end_time > start_time) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE vehicles ADD CONSTRAINT ck_vehicles_capacity CHECK (capacity > 0) ENABLE VALIDATE;
+
+Error starting at line : 80 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE vehicles ADD CONSTRAINT ck_vehicles_capacity CHECK (capacity > 0) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE vehicles ADD CONSTRAINT ck_vehicles_status CHECK (status IN ('IN_SERVICE','MAINTENANCE','OUT_OF_SERVICE')) ENABLE VALIDATE;
+
+Error starting at line : 81 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE vehicles ADD CONSTRAINT ck_vehicles_status CHECK (status IN ('IN_SERVICE','MAINTENANCE','OUT_OF_SERVICE')) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE trip_runs ADD CONSTRAINT ck_trip_runs_run_status CHECK (run_status IN ('SCHEDULED','ACTIVE','COMPLETED','CANCELLED')) ENABLE VALIDATE;
+
+Error starting at line : 82 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE trip_runs ADD CONSTRAINT ck_trip_runs_run_status CHECK (run_status IN ('SCHEDULED','ACTIVE','COMPLETED','CANCELLED')) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE trip_runs ADD CONSTRAINT ck_trip_runs_expected_revenue_rwf CHECK (expected_revenue_rwf >= 0) ENABLE VALIDATE;
+
+Error starting at line : 83 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE trip_runs ADD CONSTRAINT ck_trip_runs_expected_revenue_rwf CHECK (expected_revenue_rwf >= 0) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE fare_transactions ADD CONSTRAINT ck_fare_transactions_amount_rwf CHECK (amount_rwf > 0) ENABLE VALIDATE;
+
+Error starting at line : 84 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE fare_transactions ADD CONSTRAINT ck_fare_transactions_amount_rwf CHECK (amount_rwf > 0) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE fare_transactions ADD CONSTRAINT ck_fare_transactions_payment_channel CHECK (payment_channel IN ('TAP_AND_GO','MOBILE_MONEY','CASH','CARD')) ENABLE VALIDATE;
+
+Error starting at line : 85 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE fare_transactions ADD CONSTRAINT ck_fare_transactions_payment_channel CHECK (payment_channel IN ('TAP_AND_GO','MOBILE_MONEY','CASH','CARD')) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE fare_transactions ADD CONSTRAINT ck_fare_transactions_txn_status CHECK (txn_status IN ('VALID','REVERSED','FLAGGED')) ENABLE VALIDATE;
+
+Error starting at line : 86 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE fare_transactions ADD CONSTRAINT ck_fare_transactions_txn_status CHECK (txn_status IN ('VALID','REVERSED','FLAGGED')) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE daily_revenue ADD CONSTRAINT ck_daily_revenue_is_closed CHECK (is_closed IN ('Y','N')) ENABLE VALIDATE;
+
+Error starting at line : 87 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE daily_revenue ADD CONSTRAINT ck_daily_revenue_is_closed CHECK (is_closed IN ('Y','N')) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE daily_revenue ADD CONSTRAINT ck_daily_revenue_closed_at CHECK ((is_closed = 'Y' AND closed_at IS NOT NULL) OR is_closed = 'N') ENABLE VALIDATE;
+
+Error starting at line : 88 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE daily_revenue ADD CONSTRAINT ck_daily_revenue_closed_at CHECK ((is_closed = 'Y' AND closed_at IS NOT NULL) OR is_closed = 'N') ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE daily_revenue ADD CONSTRAINT ck_daily_revenue_trip_count CHECK (trip_count >= 0 AND validation_count >= 0) ENABLE VALIDATE;
+
+Error starting at line : 89 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE daily_revenue ADD CONSTRAINT ck_daily_revenue_trip_count CHECK (trip_count >= 0 AND validation_count >= 0) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE revenue_alerts ADD CONSTRAINT ck_revenue_alerts_shortfall_rwf CHECK (shortfall_rwf > 0) ENABLE VALIDATE;
+
+Error starting at line : 90 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE revenue_alerts ADD CONSTRAINT ck_revenue_alerts_shortfall_rwf CHECK (shortfall_rwf > 0) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE revenue_alerts ADD CONSTRAINT ck_revenue_alerts_severity CHECK (severity IN ('LOW','MEDIUM','HIGH')) ENABLE VALIDATE;
+
+Error starting at line : 91 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE revenue_alerts ADD CONSTRAINT ck_revenue_alerts_severity CHECK (severity IN ('LOW','MEDIUM','HIGH')) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE revenue_alerts ADD CONSTRAINT ck_revenue_alerts_alert_status CHECK (alert_status IN ('OPEN','INVESTIGATING','RESOLVED')) ENABLE VALIDATE;
+
+Error starting at line : 92 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE revenue_alerts ADD CONSTRAINT ck_revenue_alerts_alert_status CHECK (alert_status IN ('OPEN','INVESTIGATING','RESOLVED')) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE audit_log ADD CONSTRAINT ck_audit_log_result CHECK (result IN ('ALLOWED','DENIED')) ENABLE VALIDATE;
+
+Error starting at line : 93 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE audit_log ADD CONSTRAINT ck_audit_log_result CHECK (result IN ('ALLOWED','DENIED')) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> ALTER TABLE holidays ADD CONSTRAINT ck_holidays_holiday_date CHECK (holiday_date = TRUNC(holiday_date)) ENABLE VALIDATE;
+
+Error starting at line : 94 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\02_constraints.sql
+In command -
+ALTER TABLE holidays ADD CONSTRAINT ck_holidays_holiday_date CHECK (holiday_date = TRUNC(holiday_date)) ENABLE VALIDATE
+Error report -
+ORA-02264: name already used by an existing constraint
+
+https://docs.oracle.com/error-help/db/ora-02264/02264. 00000 -  "name already used by an existing constraint"
+*Cause:    The specified constraint name has to be unique.
+*Action:   Specify a unique constraint name for the constraint.
+SQL> 
+SQL> -- ===== PROOF: status of every constraint (name, type, table, status, validated) =====
+SQL> COLUMN constraint_name FORMAT A40
+SQL> COLUMN table_name FORMAT A20
+SQL> SELECT constraint_name, constraint_type, table_name, status, validated
+  2  FROM   user_constraints
+  3  WHERE  table_name IN ('AGENCY','CALENDAR','ROUTES','STOPS','FARE_ATTRIBUTES','FARE_RULES','TRIPS','STOP_TIMES','FREQUENCIES','VEHICLES','TRIP_RUNS','FARE_TRANSACTIONS','DAILY_REVENUE','REVENUE_ALERTS','AUDIT_LOG','HOLIDAYS','SETTINGS')
+  4  ORDER  BY table_name, constraint_type, constraint_name;
+
+CONSTRAINT_NAME                          C TABLE_NAME           STATUS   VALIDATED    
+---------------------------------------- - -------------------- -------- -------------
+SYS_C007428                              C AGENCY               ENABLED  VALIDATED    
+SYS_C007429                              C AGENCY               ENABLED  VALIDATED    
+SYS_C007430                              C AGENCY               ENABLED  VALIDATED    
+SYS_C007431                              C AGENCY               ENABLED  VALIDATED    
+SYS_C007432                              C AGENCY               ENABLED  VALIDATED    
+PK_AGENCY                                P AGENCY               ENABLED  VALIDATED    
+UQ_AGENCY_AGENCY_NAME                    U AGENCY               ENABLED  VALIDATED    
+CK_AUDIT_LOG_RESULT                      C AUDIT_LOG            ENABLED  VALIDATED    
+NN_AUDIT_LOG_ACTION_TYPE                 C AUDIT_LOG            ENABLED  VALIDATED    
+NN_AUDIT_LOG_AUDIT_ID                    C AUDIT_LOG            ENABLED  VALIDATED    
+NN_AUDIT_LOG_DB_USER                     C AUDIT_LOG            ENABLED  VALIDATED    
+NN_AUDIT_LOG_EVENT_TIME                  C AUDIT_LOG            ENABLED  VALIDATED    
+NN_AUDIT_LOG_OBJECT_NAME                 C AUDIT_LOG            ENABLED  VALIDATED    
+NN_AUDIT_LOG_RESULT                      C AUDIT_LOG            ENABLED  VALIDATED    
+PK_AUDIT_LOG                             P AUDIT_LOG            ENABLED  VALIDATED    
+CK_CALENDAR_DAYS                         C CALENDAR             ENABLED  VALIDATED    
+CK_CALENDAR_END_DATE                     C CALENDAR             ENABLED  VALIDATED    
+SYS_C007439                              C CALENDAR             ENABLED  VALIDATED    
+SYS_C007440                              C CALENDAR             ENABLED  VALIDATED    
+SYS_C007441                              C CALENDAR             ENABLED  VALIDATED    
+SYS_C007442                              C CALENDAR             ENABLED  VALIDATED    
+SYS_C007443                              C CALENDAR             ENABLED  VALIDATED    
+SYS_C007444                              C CALENDAR             ENABLED  VALIDATED    
+SYS_C007445                              C CALENDAR             ENABLED  VALIDATED    
+SYS_C007446                              C CALENDAR             ENABLED  VALIDATED    
+SYS_C007447                              C CALENDAR             ENABLED  VALIDATED    
+SYS_C007448                              C CALENDAR             ENABLED  VALIDATED    
+SYS_C007449                              C CALENDAR             ENABLED  VALIDATED    
+PK_CALENDAR                              P CALENDAR             ENABLED  VALIDATED    
+CK_DAILY_REVENUE_CLOSED_AT               C DAILY_REVENUE        ENABLED  VALIDATED    
+CK_DAILY_REVENUE_IS_CLOSED               C DAILY_REVENUE        ENABLED  VALIDATED    
+CK_DAILY_REVENUE_TRIP_COUNT              C DAILY_REVENUE        ENABLED  VALIDATED    
+NN_DAILY_REVENUE_ACTUAL_REVENUE_RWF      C DAILY_REVENUE        ENABLED  VALIDATED    
+NN_DAILY_REVENUE_EXPECTED_REVENUE_RWF    C DAILY_REVENUE        ENABLED  VALIDATED    
+NN_DAILY_REVENUE_IS_CLOSED               C DAILY_REVENUE        ENABLED  VALIDATED    
+NN_DAILY_REVENUE_REVENUE_DATE            C DAILY_REVENUE        ENABLED  VALIDATED    
+NN_DAILY_REVENUE_REVENUE_ID              C DAILY_REVENUE        ENABLED  VALIDATED    
+NN_DAILY_REVENUE_ROUTE_ID                C DAILY_REVENUE        ENABLED  VALIDATED    
+NN_DAILY_REVENUE_TRIP_COUNT              C DAILY_REVENUE        ENABLED  VALIDATED    
+NN_DAILY_REVENUE_VALIDATION_COUNT        C DAILY_REVENUE        ENABLED  VALIDATED    
+NN_DAILY_REVENUE_VARIANCE_RWF            C DAILY_REVENUE        ENABLED  VALIDATED    
+NN_DAILY_REVENUE_VEHICLE_ID              C DAILY_REVENUE        ENABLED  VALIDATED    
+PK_DAILY_REVENUE                         P DAILY_REVENUE        ENABLED  VALIDATED    
+FK_DAILY_REVENUE_VEHICLES                R DAILY_REVENUE        ENABLED  VALIDATED    
+UQ_DAILY_REVENUE_DAY_ROUTE_VEHICLE       U DAILY_REVENUE        ENABLED  VALIDATED    
+CK_FARE_ATTRIBUTES_CURRENCY_TYPE         C FARE_ATTRIBUTES      ENABLED  VALIDATED    
+CK_FARE_ATTRIBUTES_PAYMENT_METHOD        C FARE_ATTRIBUTES      ENABLED  VALIDATED    
+CK_FARE_ATTRIBUTES_PRICE                 C FARE_ATTRIBUTES      ENABLED  VALIDATED    
+CK_FARE_ATTRIBUTES_TRANSFERS             C FARE_ATTRIBUTES      ENABLED  VALIDATED    
+SYS_C007457                              C FARE_ATTRIBUTES      ENABLED  VALIDATED    
+SYS_C007458                              C FARE_ATTRIBUTES      ENABLED  VALIDATED    
+SYS_C007459                              C FARE_ATTRIBUTES      ENABLED  VALIDATED    
+SYS_C007460                              C FARE_ATTRIBUTES      ENABLED  VALIDATED    
+SYS_C007461                              C FARE_ATTRIBUTES      ENABLED  VALIDATED    
+SYS_C007462                              C FARE_ATTRIBUTES      ENABLED  VALIDATED    
+SYS_C007463                              C FARE_ATTRIBUTES      ENABLED  VALIDATED    
+PK_FARE_ATTRIBUTES                       P FARE_ATTRIBUTES      ENABLED  VALIDATED    
+
+CONSTRAINT_NAME                          C TABLE_NAME           STATUS   VALIDATED    
+---------------------------------------- - -------------------- -------- -------------
+FK_FARE_ATTRIBUTES_AGENCY                R FARE_ATTRIBUTES      ENABLED  VALIDATED    
+SYS_C007464                              C FARE_RULES           ENABLED  VALIDATED    
+SYS_C007465                              C FARE_RULES           ENABLED  VALIDATED    
+SYS_C007466                              C FARE_RULES           ENABLED  VALIDATED    
+PK_FARE_RULES                            P FARE_RULES           ENABLED  VALIDATED    
+FK_FARE_RULES_FARE_ATTRIBUTES            R FARE_RULES           ENABLED  VALIDATED    
+FK_FARE_RULES_ROUTES                     R FARE_RULES           ENABLED  VALIDATED    
+CK_FARE_TRANSACTIONS_AMOUNT_RWF          C FARE_TRANSACTIONS    ENABLED  VALIDATED    
+CK_FARE_TRANSACTIONS_PAYMENT_CHANNEL     C FARE_TRANSACTIONS    ENABLED  VALIDATED    
+CK_FARE_TRANSACTIONS_TXN_STATUS          C FARE_TRANSACTIONS    ENABLED  VALIDATED    
+NN_FARE_TRANSACTIONS_AMOUNT_RWF          C FARE_TRANSACTIONS    ENABLED  VALIDATED    
+NN_FARE_TRANSACTIONS_CARD_HASH           C FARE_TRANSACTIONS    ENABLED  VALIDATED    
+NN_FARE_TRANSACTIONS_FARE_ID             C FARE_TRANSACTIONS    ENABLED  VALIDATED    
+NN_FARE_TRANSACTIONS_PAYMENT_CHANNEL     C FARE_TRANSACTIONS    ENABLED  VALIDATED    
+NN_FARE_TRANSACTIONS_RUN_ID              C FARE_TRANSACTIONS    ENABLED  VALIDATED    
+NN_FARE_TRANSACTIONS_TXN_ID              C FARE_TRANSACTIONS    ENABLED  VALIDATED    
+NN_FARE_TRANSACTIONS_TXN_STATUS          C FARE_TRANSACTIONS    ENABLED  VALIDATED    
+NN_FARE_TRANSACTIONS_VALIDATION_TIME     C FARE_TRANSACTIONS    ENABLED  VALIDATED    
+PK_FARE_TRANSACTIONS                     P FARE_TRANSACTIONS    ENABLED  VALIDATED    
+FK_FARE_TRANSACTIONS_TRIP_RUNS           R FARE_TRANSACTIONS    ENABLED  VALIDATED    
+UQ_FARE_TRANSACTIONS_TAP                 U FARE_TRANSACTIONS    ENABLED  VALIDATED    
+CK_FREQUENCIES_END_TIME                  C FREQUENCIES          ENABLED  VALIDATED    
+CK_FREQUENCIES_HEADWAY_SECS              C FREQUENCIES          ENABLED  VALIDATED    
+NN_FREQUENCIES_END_TIME                  C FREQUENCIES          ENABLED  VALIDATED    
+NN_FREQUENCIES_HEADWAY_SECS              C FREQUENCIES          ENABLED  VALIDATED    
+NN_FREQUENCIES_START_TIME                C FREQUENCIES          ENABLED  VALIDATED    
+NN_FREQUENCIES_TRIP_ID                   C FREQUENCIES          ENABLED  VALIDATED    
+PK_FREQUENCIES                           P FREQUENCIES          ENABLED  VALIDATED    
+CK_HOLIDAYS_HOLIDAY_DATE                 C HOLIDAYS             ENABLED  VALIDATED    
+NN_HOLIDAYS_HOLIDAY_DATE                 C HOLIDAYS             ENABLED  VALIDATED    
+NN_HOLIDAYS_HOLIDAY_ID                   C HOLIDAYS             ENABLED  VALIDATED    
+NN_HOLIDAYS_HOLIDAY_NAME                 C HOLIDAYS             ENABLED  VALIDATED    
+PK_HOLIDAYS                              P HOLIDAYS             ENABLED  VALIDATED    
+UQ_HOLIDAYS_HOLIDAY_DATE                 U HOLIDAYS             ENABLED  VALIDATED    
+CK_REVENUE_ALERTS_ALERT_STATUS           C REVENUE_ALERTS       ENABLED  VALIDATED    
+CK_REVENUE_ALERTS_SEVERITY               C REVENUE_ALERTS       ENABLED  VALIDATED    
+CK_REVENUE_ALERTS_SHORTFALL_RWF          C REVENUE_ALERTS       ENABLED  VALIDATED    
+NN_REVENUE_ALERTS_ACTUAL_REVENUE_RWF     C REVENUE_ALERTS       ENABLED  VALIDATED    
+NN_REVENUE_ALERTS_ALERT_DATE             C REVENUE_ALERTS       ENABLED  VALIDATED    
+NN_REVENUE_ALERTS_ALERT_ID               C REVENUE_ALERTS       ENABLED  VALIDATED    
+NN_REVENUE_ALERTS_ALERT_STATUS           C REVENUE_ALERTS       ENABLED  VALIDATED    
+NN_REVENUE_ALERTS_CREATED_AT             C REVENUE_ALERTS       ENABLED  VALIDATED    
+NN_REVENUE_ALERTS_EXPECTED_REVENUE_RWF   C REVENUE_ALERTS       ENABLED  VALIDATED    
+NN_REVENUE_ALERTS_ROUTE_ID               C REVENUE_ALERTS       ENABLED  VALIDATED    
+NN_REVENUE_ALERTS_SEVERITY               C REVENUE_ALERTS       ENABLED  VALIDATED    
+NN_REVENUE_ALERTS_SHORTFALL_RWF          C REVENUE_ALERTS       ENABLED  VALIDATED    
+NN_REVENUE_ALERTS_VEHICLE_ID             C REVENUE_ALERTS       ENABLED  VALIDATED    
+PK_REVENUE_ALERTS                        P REVENUE_ALERTS       ENABLED  VALIDATED    
+FK_REVENUE_ALERTS_TRIP_RUNS              R REVENUE_ALERTS       ENABLED  VALIDATED    
+FK_REVENUE_ALERTS_VEHICLES               R REVENUE_ALERTS       ENABLED  VALIDATED    
+CK_ROUTES_ROUTE_TYPE                     C ROUTES               ENABLED  VALIDATED    
+SYS_C007450                              C ROUTES               ENABLED  VALIDATED    
+SYS_C007451                              C ROUTES               ENABLED  VALIDATED    
+SYS_C007452                              C ROUTES               ENABLED  VALIDATED    
+SYS_C007453                              C ROUTES               ENABLED  VALIDATED    
+SYS_C007454                              C ROUTES               ENABLED  VALIDATED    
+SYS_C007455                              C ROUTES               ENABLED  VALIDATED    
+
+CONSTRAINT_NAME                          C TABLE_NAME           STATUS   VALIDATED    
+---------------------------------------- - -------------------- -------- -------------
+SYS_C007456                              C ROUTES               ENABLED  VALIDATED    
+PK_ROUTES                                P ROUTES               ENABLED  VALIDATED    
+FK_ROUTES_AGENCY                         R ROUTES               ENABLED  VALIDATED    
+UQ_ROUTES_ROUTE_SHORT_NAME               U ROUTES               ENABLED  VALIDATED    
+NN_SETTINGS_SETTING_KEY                  C SETTINGS             ENABLED  VALIDATED    
+NN_SETTINGS_SETTING_VALUE                C SETTINGS             ENABLED  VALIDATED    
+PK_SETTINGS                              P SETTINGS             ENABLED  VALIDATED    
+CK_STOPS_STOP_LAT                        C STOPS                ENABLED  VALIDATED    
+CK_STOPS_STOP_LON                        C STOPS                ENABLED  VALIDATED    
+SYS_C007433                              C STOPS                ENABLED  VALIDATED    
+SYS_C007434                              C STOPS                ENABLED  VALIDATED    
+SYS_C007435                              C STOPS                ENABLED  VALIDATED    
+SYS_C007436                              C STOPS                ENABLED  VALIDATED    
+SYS_C007437                              C STOPS                ENABLED  VALIDATED    
+SYS_C007438                              C STOPS                ENABLED  VALIDATED    
+PK_STOPS                                 P STOPS                ENABLED  VALIDATED    
+CK_STOP_TIMES_ARRIVAL_TIME               C STOP_TIMES           ENABLED  VALIDATED    
+CK_STOP_TIMES_DEPARTURE_TIME             C STOP_TIMES           ENABLED  VALIDATED    
+CK_STOP_TIMES_STOP_SEQUENCE              C STOP_TIMES           ENABLED  VALIDATED    
+SYS_C007472                              C STOP_TIMES           ENABLED  VALIDATED    
+SYS_C007473                              C STOP_TIMES           ENABLED  VALIDATED    
+SYS_C007474                              C STOP_TIMES           ENABLED  VALIDATED    
+SYS_C007475                              C STOP_TIMES           ENABLED  VALIDATED    
+SYS_C007476                              C STOP_TIMES           ENABLED  VALIDATED    
+SYS_C007477                              C STOP_TIMES           ENABLED  VALIDATED    
+SYS_C007478                              C STOP_TIMES           ENABLED  VALIDATED    
+SYS_C007479                              C STOP_TIMES           ENABLED  VALIDATED    
+PK_STOP_TIMES                            P STOP_TIMES           ENABLED  VALIDATED    
+FK_STOP_TIMES_STOPS                      R STOP_TIMES           ENABLED  VALIDATED    
+FK_STOP_TIMES_TRIPS                      R STOP_TIMES           ENABLED  VALIDATED    
+CK_TRIPS_DIRECTION_ID                    C TRIPS                ENABLED  VALIDATED    
+SYS_C007467                              C TRIPS                ENABLED  VALIDATED    
+SYS_C007468                              C TRIPS                ENABLED  VALIDATED    
+SYS_C007469                              C TRIPS                ENABLED  VALIDATED    
+SYS_C007470                              C TRIPS                ENABLED  VALIDATED    
+SYS_C007471                              C TRIPS                ENABLED  VALIDATED    
+PK_TRIPS                                 P TRIPS                ENABLED  VALIDATED    
+FK_TRIPS_CALENDAR                        R TRIPS                ENABLED  VALIDATED    
+FK_TRIPS_ROUTES                          R TRIPS                ENABLED  VALIDATED    
+CK_TRIP_RUNS_EXPECTED_REVENUE_RWF        C TRIP_RUNS            ENABLED  VALIDATED    
+CK_TRIP_RUNS_RUN_STATUS                  C TRIP_RUNS            ENABLED  VALIDATED    
+NN_TRIP_RUNS_EXPECTED_REVENUE_RWF        C TRIP_RUNS            ENABLED  VALIDATED    
+NN_TRIP_RUNS_RUN_DATE                    C TRIP_RUNS            ENABLED  VALIDATED    
+NN_TRIP_RUNS_RUN_ID                      C TRIP_RUNS            ENABLED  VALIDATED    
+NN_TRIP_RUNS_RUN_STATUS                  C TRIP_RUNS            ENABLED  VALIDATED    
+NN_TRIP_RUNS_TRIP_ID                     C TRIP_RUNS            ENABLED  VALIDATED    
+NN_TRIP_RUNS_VEHICLE_ID                  C TRIP_RUNS            ENABLED  VALIDATED    
+PK_TRIP_RUNS                             P TRIP_RUNS            ENABLED  VALIDATED    
+FK_TRIP_RUNS_VEHICLES                    R TRIP_RUNS            ENABLED  VALIDATED    
+UQ_TRIP_RUNS_TRIP_DATE                   U TRIP_RUNS            ENABLED  VALIDATED    
+CK_VEHICLES_CAPACITY                     C VEHICLES             ENABLED  VALIDATED    
+CK_VEHICLES_STATUS                       C VEHICLES             ENABLED  VALIDATED    
+NN_VEHICLES_AGENCY_ID                    C VEHICLES             ENABLED  VALIDATED    
+NN_VEHICLES_CAPACITY                     C VEHICLES             ENABLED  VALIDATED    
+NN_VEHICLES_CREATED_AT                   C VEHICLES             ENABLED  VALIDATED    
+NN_VEHICLES_PLATE_NUMBER                 C VEHICLES             ENABLED  VALIDATED    
+NN_VEHICLES_STATUS                       C VEHICLES             ENABLED  VALIDATED    
+
+CONSTRAINT_NAME                          C TABLE_NAME           STATUS   VALIDATED    
+---------------------------------------- - -------------------- -------- -------------
+NN_VEHICLES_VEHICLE_ID                   C VEHICLES             ENABLED  VALIDATED    
+PK_VEHICLES                              P VEHICLES             ENABLED  VALIDATED    
+UQ_VEHICLES_PLATE_NUMBER                 U VEHICLES             ENABLED  VALIDATED    
+
+174 rows selected. 
+
+SQL> 
+SQL> -- must return 0 rows: no SYS_C names and nothing disabled/unvalidated
+SQL> SELECT constraint_name, table_name, status, validated FROM user_constraints
+  2  WHERE  table_name IN ('AGENCY','CALENDAR','ROUTES','STOPS','FARE_ATTRIBUTES','FARE_RULES','TRIPS','STOP_TIMES','FREQUENCIES','VEHICLES','TRIP_RUNS','FARE_TRANSACTIONS','DAILY_REVENUE','REVENUE_ALERTS','AUDIT_LOG','HOLIDAYS','SETTINGS')
+  3  AND   (constraint_name LIKE 'SYS\_C%' ESCAPE '\' OR status <> 'ENABLED' OR validated <> 'VALIDATED');
+
+CONSTRAINT_NAME                          TABLE_NAME           STATUS   VALIDATED    
+---------------------------------------- -------------------- -------- -------------
+SYS_C007428                              AGENCY               ENABLED  VALIDATED    
+SYS_C007429                              AGENCY               ENABLED  VALIDATED    
+SYS_C007430                              AGENCY               ENABLED  VALIDATED    
+SYS_C007431                              AGENCY               ENABLED  VALIDATED    
+SYS_C007432                              AGENCY               ENABLED  VALIDATED    
+SYS_C007433                              STOPS                ENABLED  VALIDATED    
+SYS_C007434                              STOPS                ENABLED  VALIDATED    
+SYS_C007435                              STOPS                ENABLED  VALIDATED    
+SYS_C007436                              STOPS                ENABLED  VALIDATED    
+SYS_C007437                              STOPS                ENABLED  VALIDATED    
+SYS_C007438                              STOPS                ENABLED  VALIDATED    
+SYS_C007439                              CALENDAR             ENABLED  VALIDATED    
+SYS_C007440                              CALENDAR             ENABLED  VALIDATED    
+SYS_C007441                              CALENDAR             ENABLED  VALIDATED    
+SYS_C007442                              CALENDAR             ENABLED  VALIDATED    
+SYS_C007443                              CALENDAR             ENABLED  VALIDATED    
+SYS_C007444                              CALENDAR             ENABLED  VALIDATED    
+SYS_C007445                              CALENDAR             ENABLED  VALIDATED    
+SYS_C007446                              CALENDAR             ENABLED  VALIDATED    
+SYS_C007447                              CALENDAR             ENABLED  VALIDATED    
+SYS_C007448                              CALENDAR             ENABLED  VALIDATED    
+SYS_C007449                              CALENDAR             ENABLED  VALIDATED    
+SYS_C007450                              ROUTES               ENABLED  VALIDATED    
+SYS_C007451                              ROUTES               ENABLED  VALIDATED    
+SYS_C007452                              ROUTES               ENABLED  VALIDATED    
+SYS_C007453                              ROUTES               ENABLED  VALIDATED    
+SYS_C007454                              ROUTES               ENABLED  VALIDATED    
+SYS_C007455                              ROUTES               ENABLED  VALIDATED    
+SYS_C007456                              ROUTES               ENABLED  VALIDATED    
+SYS_C007457                              FARE_ATTRIBUTES      ENABLED  VALIDATED    
+SYS_C007458                              FARE_ATTRIBUTES      ENABLED  VALIDATED    
+SYS_C007459                              FARE_ATTRIBUTES      ENABLED  VALIDATED    
+SYS_C007460                              FARE_ATTRIBUTES      ENABLED  VALIDATED    
+SYS_C007461                              FARE_ATTRIBUTES      ENABLED  VALIDATED    
+SYS_C007462                              FARE_ATTRIBUTES      ENABLED  VALIDATED    
+SYS_C007463                              FARE_ATTRIBUTES      ENABLED  VALIDATED    
+SYS_C007464                              FARE_RULES           ENABLED  VALIDATED    
+SYS_C007465                              FARE_RULES           ENABLED  VALIDATED    
+SYS_C007466                              FARE_RULES           ENABLED  VALIDATED    
+SYS_C007467                              TRIPS                ENABLED  VALIDATED    
+SYS_C007468                              TRIPS                ENABLED  VALIDATED    
+SYS_C007469                              TRIPS                ENABLED  VALIDATED    
+SYS_C007470                              TRIPS                ENABLED  VALIDATED    
+SYS_C007471                              TRIPS                ENABLED  VALIDATED    
+SYS_C007472                              STOP_TIMES           ENABLED  VALIDATED    
+SYS_C007473                              STOP_TIMES           ENABLED  VALIDATED    
+SYS_C007474                              STOP_TIMES           ENABLED  VALIDATED    
+SYS_C007475                              STOP_TIMES           ENABLED  VALIDATED    
+SYS_C007476                              STOP_TIMES           ENABLED  VALIDATED    
+SYS_C007477                              STOP_TIMES           ENABLED  VALIDATED    
+SYS_C007478                              STOP_TIMES           ENABLED  VALIDATED    
+SYS_C007479                              STOP_TIMES           ENABLED  VALIDATED    
+
+52 rows selected. 
+
+SQL> @@ddl/03_indexes.sql
+SQL> /* =============================================================================
+SQL>   Name:         Uwimana Aline
+SQL>   Student ID:   20251SEN260
+SQL>   Group:        B
+SQL>   Project:      busFareTrack (Public Bus Trip and Fare/Revenue Monitor)
+SQL>   PDB / Schema: b_20251sen260_aline_bft_db / ALINE_ADMIN
+SQL>   Script:       database/ddl/03_indexes.sql
+SQL>   Purpose:      Task 5: index every foreign key, plus composite and function-based indexes, all in BFT_IDX.
+SQL>   ============================================================================= */
+SQL> 
+SQL> SET ECHO ON
+SQL> 
+SQL> CREATE INDEX idx_routes_agency_id ON routes (agency_id) TABLESPACE bft_idx;
+
+Error starting at line : 13 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\03_indexes.sql
+In command -
+CREATE INDEX idx_routes_agency_id ON routes (agency_id) TABLESPACE bft_idx
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL>   -- FK index (joins route -> agency, parent delete check)
+SQL> CREATE INDEX idx_stops_name_upper ON stops (UPPER(stop_name)) TABLESPACE bft_idx;
+
+Error starting at line : 14 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\03_indexes.sql
+In command -
+CREATE INDEX idx_stops_name_upper ON stops (UPPER(stop_name)) TABLESPACE bft_idx
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL>   -- Function-based: case-insensitive stop search
+SQL> CREATE INDEX idx_fare_attributes_agency_id ON fare_attributes (agency_id) TABLESPACE bft_idx;
+
+Error starting at line : 15 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\03_indexes.sql
+In command -
+CREATE INDEX idx_fare_attributes_agency_id ON fare_attributes (agency_id) TABLESPACE bft_idx
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL>   -- FK index
+SQL> CREATE INDEX idx_fare_rules_route_id ON fare_rules (route_id) TABLESPACE bft_idx;
+
+Error starting at line : 16 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\03_indexes.sql
+In command -
+CREATE INDEX idx_fare_rules_route_id ON fare_rules (route_id) TABLESPACE bft_idx
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL>   -- FK index (PK already covers fare_id as leading column)
+SQL> CREATE INDEX idx_trips_route_id ON trips (route_id) TABLESPACE bft_idx;
+
+Error starting at line : 17 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\03_indexes.sql
+In command -
+CREATE INDEX idx_trips_route_id ON trips (route_id) TABLESPACE bft_idx
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL>   -- FK index
+SQL> CREATE INDEX idx_trips_service_id ON trips (service_id) TABLESPACE bft_idx;
+
+Error starting at line : 18 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\03_indexes.sql
+In command -
+CREATE INDEX idx_trips_service_id ON trips (service_id) TABLESPACE bft_idx
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL>   -- FK index
+SQL> CREATE INDEX idx_stop_times_stop_id ON stop_times (stop_id) TABLESPACE bft_idx;
+
+Error starting at line : 19 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\03_indexes.sql
+In command -
+CREATE INDEX idx_stop_times_stop_id ON stop_times (stop_id) TABLESPACE bft_idx
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL>   -- FK index; also speeds "which trips use this stop"
+SQL> CREATE INDEX idx_vehicles_agency_id ON vehicles (agency_id) TABLESPACE bft_idx;
+
+Error starting at line : 20 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\03_indexes.sql
+In command -
+CREATE INDEX idx_vehicles_agency_id ON vehicles (agency_id) TABLESPACE bft_idx
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL>   -- FK index
+SQL> CREATE INDEX idx_trip_runs_vehicle_id ON trip_runs (vehicle_id) TABLESPACE bft_idx;
+
+Error starting at line : 21 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\03_indexes.sql
+In command -
+CREATE INDEX idx_trip_runs_vehicle_id ON trip_runs (vehicle_id) TABLESPACE bft_idx
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL>   -- FK index
+SQL> CREATE INDEX idx_trip_runs_date_status ON trip_runs (run_date, run_status) TABLESPACE bft_idx;
+
+Error starting at line : 22 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\03_indexes.sql
+In command -
+CREATE INDEX idx_trip_runs_date_status ON trip_runs (run_date, run_status) TABLESPACE bft_idx
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL>   -- Composite: daily reports filter by date then status
+SQL> CREATE INDEX idx_fare_transactions_fare_id ON fare_transactions (fare_id) TABLESPACE bft_idx;
+
+Error starting at line : 23 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\03_indexes.sql
+In command -
+CREATE INDEX idx_fare_transactions_fare_id ON fare_transactions (fare_id) TABLESPACE bft_idx
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL>   -- FK index (run_id is covered by the unique index uq_fare_transactions_tap)
+SQL> CREATE INDEX idx_fare_transactions_time ON fare_transactions (validation_time) TABLESPACE bft_idx;
+
+Error starting at line : 24 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\03_indexes.sql
+In command -
+CREATE INDEX idx_fare_transactions_time ON fare_transactions (validation_time) TABLESPACE bft_idx
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL>   -- Range filters by time of day / date
+SQL> CREATE INDEX idx_daily_revenue_route_id ON daily_revenue (route_id) TABLESPACE bft_idx;
+
+Error starting at line : 25 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\03_indexes.sql
+In command -
+CREATE INDEX idx_daily_revenue_route_id ON daily_revenue (route_id) TABLESPACE bft_idx
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL>   -- FK index
+SQL> CREATE INDEX idx_daily_revenue_vehicle_id ON daily_revenue (vehicle_id) TABLESPACE bft_idx;
+
+Error starting at line : 26 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\03_indexes.sql
+In command -
+CREATE INDEX idx_daily_revenue_vehicle_id ON daily_revenue (vehicle_id) TABLESPACE bft_idx
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL>   -- FK index
+SQL> CREATE INDEX idx_revenue_alerts_route_id ON revenue_alerts (route_id) TABLESPACE bft_idx;
+
+Error starting at line : 27 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\03_indexes.sql
+In command -
+CREATE INDEX idx_revenue_alerts_route_id ON revenue_alerts (route_id) TABLESPACE bft_idx
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL>   -- FK index
+SQL> CREATE INDEX idx_revenue_alerts_vehicle_id ON revenue_alerts (vehicle_id) TABLESPACE bft_idx;
+
+Error starting at line : 28 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\03_indexes.sql
+In command -
+CREATE INDEX idx_revenue_alerts_vehicle_id ON revenue_alerts (vehicle_id) TABLESPACE bft_idx
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL>   -- FK index
+SQL> CREATE INDEX idx_revenue_alerts_run_id ON revenue_alerts (run_id) TABLESPACE bft_idx;
+
+Error starting at line : 29 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\03_indexes.sql
+In command -
+CREATE INDEX idx_revenue_alerts_run_id ON revenue_alerts (run_id) TABLESPACE bft_idx
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL>   -- FK index (needed by ON DELETE SET NULL)
+SQL> CREATE INDEX idx_revenue_alerts_status_date ON revenue_alerts (alert_status, alert_date) TABLESPACE bft_idx;
+
+Error starting at line : 30 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\03_indexes.sql
+In command -
+CREATE INDEX idx_revenue_alerts_status_date ON revenue_alerts (alert_status, alert_date) TABLESPACE bft_idx
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL>   -- Composite: dashboard lists open alerts by date
+SQL> CREATE INDEX idx_audit_log_user_time ON audit_log (db_user, event_time) TABLESPACE bft_idx;
+
+Error starting at line : 31 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\ddl\03_indexes.sql
+In command -
+CREATE INDEX idx_audit_log_user_time ON audit_log (db_user, event_time) TABLESPACE bft_idx
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL>   -- Composite: "what did user X do today?"
+SQL> 
+SQL> -- Gather statistics so the optimizer sees the real row counts (run again after the data load)
+SQL> BEGIN DBMS_STATS.GATHER_SCHEMA_STATS(ownname => USER, cascade => TRUE); END;
+  2  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> SELECT index_name, table_name, index_type, uniqueness, tablespace_name, status
+  2  FROM   user_indexes
+  3  WHERE  table_name IN ('AGENCY','CALENDAR','ROUTES','STOPS','FARE_ATTRIBUTES','FARE_RULES','TRIPS','STOP_TIMES','FREQUENCIES','VEHICLES','TRIP_RUNS','FARE_TRANSACTIONS','DAILY_REVENUE','REVENUE_ALERTS','AUDIT_LOG','HOLIDAYS','SETTINGS')
+  4  ORDER  BY table_name, index_name;
+
+INDEX_NAME                                                                                                                       TABLE_NAME           INDEX_TYPE
+-------------------------------------------------------------------------------------------------------------------------------- -------------------- ---------------------------
+UNIQUENES TABLESPACE_NAME                STATUS  
+--------- ------------------------------ --------
+PK_AGENCY                                                                                                                        AGENCY               NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+UQ_AGENCY_AGENCY_NAME                                                                                                            AGENCY               NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+IDX_AUDIT_LOG_USER_TIME                                                                                                          AUDIT_LOG            NORMAL                      
+NONUNIQUE BFT_IDX                        VALID   
+
+PK_AUDIT_LOG                                                                                                                     AUDIT_LOG            NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+PK_CALENDAR                                                                                                                      CALENDAR             NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+IDX_DAILY_REVENUE_ROUTE_ID                                                                                                       DAILY_REVENUE        NORMAL                      
+NONUNIQUE BFT_IDX                        VALID   
+
+IDX_DAILY_REVENUE_VEHICLE_ID                                                                                                     DAILY_REVENUE        NORMAL                      
+NONUNIQUE BFT_IDX                        VALID   
+
+PK_DAILY_REVENUE                                                                                                                 DAILY_REVENUE        NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+UQ_DAILY_REVENUE_DAY_ROUTE_VEHICLE                                                                                               DAILY_REVENUE        NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+IDX_FARE_ATTRIBUTES_AGENCY_ID                                                                                                    FARE_ATTRIBUTES      NORMAL                      
+NONUNIQUE BFT_IDX                        VALID   
+
+PK_FARE_ATTRIBUTES                                                                                                               FARE_ATTRIBUTES      NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+IDX_FARE_RULES_ROUTE_ID                                                                                                          FARE_RULES           NORMAL                      
+NONUNIQUE BFT_IDX                        VALID   
+
+PK_FARE_RULES                                                                                                                    FARE_RULES           NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+IDX_FARE_TRANSACTIONS_FARE_ID                                                                                                    FARE_TRANSACTIONS    NORMAL                      
+NONUNIQUE BFT_IDX                        VALID   
+
+IDX_FARE_TRANSACTIONS_TIME                                                                                                       FARE_TRANSACTIONS    NORMAL                      
+NONUNIQUE BFT_IDX                        VALID   
+
+PK_FARE_TRANSACTIONS                                                                                                             FARE_TRANSACTIONS    NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+UQ_FARE_TRANSACTIONS_TAP                                                                                                         FARE_TRANSACTIONS    NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+PK_FREQUENCIES                                                                                                                   FREQUENCIES          NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+PK_HOLIDAYS                                                                                                                      HOLIDAYS             NORMAL                      
+
+INDEX_NAME                                                                                                                       TABLE_NAME           INDEX_TYPE
+-------------------------------------------------------------------------------------------------------------------------------- -------------------- ---------------------------
+UNIQUENES TABLESPACE_NAME                STATUS  
+--------- ------------------------------ --------
+UNIQUE    BFT_IDX                        VALID   
+
+UQ_HOLIDAYS_HOLIDAY_DATE                                                                                                         HOLIDAYS             NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+IDX_REVENUE_ALERTS_ROUTE_ID                                                                                                      REVENUE_ALERTS       NORMAL                      
+NONUNIQUE BFT_IDX                        VALID   
+
+IDX_REVENUE_ALERTS_RUN_ID                                                                                                        REVENUE_ALERTS       NORMAL                      
+NONUNIQUE BFT_IDX                        VALID   
+
+IDX_REVENUE_ALERTS_STATUS_DATE                                                                                                   REVENUE_ALERTS       NORMAL                      
+NONUNIQUE BFT_IDX                        VALID   
+
+IDX_REVENUE_ALERTS_VEHICLE_ID                                                                                                    REVENUE_ALERTS       NORMAL                      
+NONUNIQUE BFT_IDX                        VALID   
+
+PK_REVENUE_ALERTS                                                                                                                REVENUE_ALERTS       NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+IDX_ROUTES_AGENCY_ID                                                                                                             ROUTES               NORMAL                      
+NONUNIQUE BFT_IDX                        VALID   
+
+PK_ROUTES                                                                                                                        ROUTES               NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+UQ_ROUTES_ROUTE_SHORT_NAME                                                                                                       ROUTES               NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+PK_SETTINGS                                                                                                                      SETTINGS             NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+IDX_STOPS_NAME_UPPER                                                                                                             STOPS                FUNCTION-BASED NORMAL       
+NONUNIQUE BFT_IDX                        VALID   
+
+PK_STOPS                                                                                                                         STOPS                NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+IDX_STOP_TIMES_STOP_ID                                                                                                           STOP_TIMES           NORMAL                      
+NONUNIQUE BFT_IDX                        VALID   
+
+PK_STOP_TIMES                                                                                                                    STOP_TIMES           NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+IDX_TRIPS_ROUTE_ID                                                                                                               TRIPS                NORMAL                      
+NONUNIQUE BFT_IDX                        VALID   
+
+IDX_TRIPS_SERVICE_ID                                                                                                             TRIPS                NORMAL                      
+NONUNIQUE BFT_IDX                        VALID   
+
+PK_TRIPS                                                                                                                         TRIPS                NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+IDX_TRIP_RUNS_DATE_STATUS                                                                                                        TRIP_RUNS            NORMAL                      
+NONUNIQUE BFT_IDX                        VALID   
+
+INDEX_NAME                                                                                                                       TABLE_NAME           INDEX_TYPE
+-------------------------------------------------------------------------------------------------------------------------------- -------------------- ---------------------------
+UNIQUENES TABLESPACE_NAME                STATUS  
+--------- ------------------------------ --------
+
+IDX_TRIP_RUNS_VEHICLE_ID                                                                                                         TRIP_RUNS            NORMAL                      
+NONUNIQUE BFT_IDX                        VALID   
+
+PK_TRIP_RUNS                                                                                                                     TRIP_RUNS            NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+UQ_TRIP_RUNS_TRIP_DATE                                                                                                           TRIP_RUNS            NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+IDX_VEHICLES_AGENCY_ID                                                                                                           VEHICLES             NORMAL                      
+NONUNIQUE BFT_IDX                        VALID   
+
+PK_VEHICLES                                                                                                                      VEHICLES             NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+UQ_VEHICLES_PLATE_NUMBER                                                                                                         VEHICLES             NORMAL                      
+UNIQUE    BFT_IDX                        VALID   
+
+
+43 rows selected. 
+
+SQL> 
+SQL> -- FK columns that are NOT the leading column of any index (must return 0 rows)
+SQL> SELECT cc.table_name, cc.constraint_name, cc.column_name
+  2  FROM   user_cons_columns cc JOIN user_constraints c ON c.constraint_name = cc.constraint_name
+  3  WHERE  c.constraint_type = 'R' AND cc.position = 1
+  4  AND    NOT EXISTS (SELECT 1 FROM user_ind_columns ic
+  5                     WHERE ic.table_name = cc.table_name AND ic.column_name = cc.column_name AND ic.column_position = 1);
+no rows selected
+SQL> @@ddl/04_views.sql          -- (views need data only when queried; fine to run now)
+SQL> /* =============================================================================
+SQL>   Name:         Uwimana Aline
+SQL>   Student ID:   20251SEN260
+SQL>   Group:        B
+SQL>   Project:      busFareTrack (Public Bus Trip and Fare/Revenue Monitor)
+SQL>   PDB / Schema: b_20251sen260_aline_bft_db / ALINE_ADMIN
+SQL>   Script:       database/ddl/04_views.sql
+SQL>   Purpose:      Task 6: four views - reporting join, GROUP BY summary, WITH READ ONLY and WITH CHECK OPTION - each queried at the end.
+SQL>   ============================================================================= */
+SQL> 
+SQL> SET ECHO ON
+SQL> SET LINESIZE 180
+SQL> SET PAGESIZE 60
+SQL> 
+SQL> -- 1) REPORTING VIEW: joins agency, route, fare rule and fare tier into one readable list (used by managers and the dashboard)
+SQL> CREATE OR REPLACE VIEW vw_route_fare_overview AS
+  2  SELECT a.agency_name,
+  3         r.route_id,
+  4         r.route_short_name,
+  5         r.route_long_name,
+  6         r.route_desc,
+  7         fa.fare_id,
+  8         fa.price     AS fare_rwf,
+  9         fa.transfers
+ 10  FROM   routes r
+ 11  JOIN   agency a            ON a.agency_id = r.agency_id
+ 12  LEFT JOIN fare_rules fr    ON fr.route_id = r.route_id
+ 13  LEFT JOIN fare_attributes fa ON fa.fare_id = fr.fare_id;
+
+View VW_ROUTE_FARE_OVERVIEW created.
+
+SQL> 
+SQL> -- 2) SUMMARY VIEW (GROUP BY): expected vs collected revenue per day and route. Fares are totalled per run first
+SQL> --    so a run's expected revenue is not counted once per tap.
+SQL> CREATE OR REPLACE VIEW vw_daily_route_revenue AS
+  2  SELECT tr.run_date,
+  3         t.route_id,
+  4         r.route_short_name,
+  5         COUNT(tr.run_id)                         AS run_count,
+  6         SUM(tr.expected_revenue_rwf)             AS expected_rwf,
+  7         SUM(NVL(f.collected_rwf, 0))             AS actual_rwf,
+  8         SUM(NVL(f.taps, 0))                      AS valid_taps,
+  9         SUM(NVL(f.collected_rwf, 0)) - SUM(tr.expected_revenue_rwf) AS variance_rwf
+ 10  FROM   trip_runs tr
+ 11  JOIN   trips  t ON t.trip_id  = tr.trip_id
+ 12  JOIN   routes r ON r.route_id = t.route_id
+ 13  LEFT JOIN (SELECT run_id, SUM(amount_rwf) AS collected_rwf, COUNT(*) AS taps
+ 14             FROM   fare_transactions
+ 15             WHERE  txn_status = 'VALID'
+ 16             GROUP  BY run_id) f ON f.run_id = tr.run_id
+ 17  WHERE  tr.run_status <> 'CANCELLED'
+ 18  GROUP  BY tr.run_date, t.route_id, r.route_short_name;
+
+View VW_DAILY_ROUTE_REVENUE created.
+
+SQL> 
+SQL> -- 3) PROTECTED VIEW - WITH READ ONLY: managers and the dashboard may look at tariffs but never change them through this view.
+SQL> CREATE OR REPLACE VIEW vw_tariff_catalog AS
+  2  SELECT fare_id, agency_id, price AS price_rwf, payment_method, transfers
+  3  FROM   fare_attributes
+  4  WITH READ ONLY;
+
+View VW_TARIFF_CATALOG created.
+
+SQL> 
+SQL> -- 4) PROTECTED VIEW - WITH CHECK OPTION: data-entry staff may register buses only as IN_SERVICE through this view;
+SQL> --    inserting or updating a row so that it falls outside the WHERE clause is rejected (ORA-01402).
+SQL> CREATE OR REPLACE VIEW vw_active_vehicles AS
+  2  SELECT vehicle_id, agency_id, plate_number, capacity, status
+  3  FROM   vehicles
+  4  WHERE  status = 'IN_SERVICE'
+  5  WITH CHECK OPTION CONSTRAINT ck_vw_active_vehicles_status;
+
+View VW_ACTIVE_VEHICLES created.
+
+SQL> 
+SQL> -- ===== query every view and keep the output as evidence =====
+SQL> SELECT * FROM vw_route_fare_overview ORDER BY agency_name, route_short_name FETCH FIRST 10 ROWS ONLY;
+
+AGENCY_NAME                                                                                                              ROUTE_ID
+------------------------------------------------------------------------------------------------------------------------ ----------------------------------------
+ROUTE_SHORT_NAME
+------------------------------
+ROUTE_LONG_NAME
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ROUTE_DESC
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+FARE_ID                                    FARE_RWF  TRANSFERS
+---------------------------------------- ---------- ----------
+Kigali Bus Services Ltd                                                                                                  RT_101                                   
+101                            
+Nyabugogo - Downtown - Remera                                                                                                                                                       
+                                                                                                                                                                                    
+FARE_Z2                                         350          1
+
+Kigali Bus Services Ltd                                                                                                  RT_102                                   
+102                            
+Downtown - Kacyiru - Kimironko                                                                                                                                                      
+                                                                                                                                                                                    
+FARE_Z1                                         250          0
+
+Royal Express Kigali                                                                                                     RT_305                                   
+305                            
+Remera - Kanombe Airport Junction                                                                                                                                                   
+                                                                                                                                                                                    
+FARE_RYL                                        400          0
+
+Rwanda Federation of Transport Cooperatives                                                                              RT_204                                   
+204                            
+Nyabugogo - Kicukiro Centre                                                                                                                                                         
+                                                                                                                                                                                    
+FARE_RFTC                                       300          0
+
+
+SQL> SELECT * FROM vw_daily_route_revenue ORDER BY run_date, route_short_name FETCH FIRST 10 ROWS ONLY;
+
+Error starting at line : 67 File @ file:/C:/Users/HP C/3D Objects/aline_20251SEN260_busFareTrack/database/ddl/04_views.sql
+In command -
+SELECT * FROM vw_daily_route_revenue ORDER BY run_date, route_short_name FETCH FIRST 10 ROWS ONLY
+Error at Command Line : 67 Column : 97 File @ file:/C:/Users/HP C/3D Objects/aline_20251SEN260_busFareTrack/database/ddl/04_views.sql
+Error report -
+SQL Error: ORA-01722: invalid number
+
+https://docs.oracle.com/error-help/db/ora-01722/01722. 00000 -  "unable to convert string value containing %s to a number: %s"
+*Document: YES
+*Cause:    The attempted conversion of a character string for column or
+           expression to a number failed because the character string is not
+           a valid numeric literal. Only numeric fields or character fields
+           containing numeric data can be used in arithmetic functions or
+           expressions. Only numeric fields can be added to or subtracted from
+           dates. If "UNISTR" appears in the error message, the value is
+           not compatible with the national character set and cannot be
+           represented directly.
+*Action:   Use the LIKE expression to identify the problematic value. Ensure
+           that it contains only digits, a sign, a decimal separator, and
+           the character "E" or "e", and retry the operation.
+*Params:   1) invalid_char
+           the character string that is being converted to a number or
+           UNISTR (character string) if the character is not compatible
+           with the database character set.
+           2) column_or_expression: The column or expression from where the
+           invalid character comes.
+
+More Details :
+https://docs.oracle.com/error-help/db/ora-01722/
+SQL> SELECT * FROM vw_tariff_catalog ORDER BY fare_id FETCH FIRST 10 ROWS ONLY;
+
+FARE_ID                                  AGENCY_ID                       PRICE_RWF PAYMENT_METHOD  TRANSFERS
+---------------------------------------- ------------------------------ ---------- -------------- ----------
+FARE_RFTC                                RFTC                                  300              1          0
+FARE_RYL                                 RYL                                   400              1          0
+FARE_Z1                                  KBS                                   250              1          0
+FARE_Z2                                  KBS                                   350              1          1
+
+SQL> SELECT * FROM vw_active_vehicles ORDER BY vehicle_id FETCH FIRST 10 ROWS ONLY;
+no rows selected
+SQL> 
+SQL> -- proof that the two protected views really protect:
+SQL> INSERT INTO vw_tariff_catalog (fare_id, agency_id, price_rwf, payment_method, transfers) VALUES (9999, 1, 100, 0, 0);
+
+Error starting at line : 72 File @ file:/C:/Users/HP C/3D Objects/aline_20251SEN260_busFareTrack/database/ddl/04_views.sql
+In command -
+INSERT INTO vw_tariff_catalog (fare_id, agency_id, price_rwf, payment_method, transfers) VALUES (9999, 1, 100, 0, 0)
+Error at Command Line : 72 Column : 32 File @ file:/C:/Users/HP C/3D Objects/aline_20251SEN260_busFareTrack/database/ddl/04_views.sql
+Error report -
+SQL Error: ORA-42399: cannot perform a DML operation on a read-only view
+
+https://docs.oracle.com/error-help/db/ora-42399/42399.0000 - "cannot perform a DML operation on a read-only view"
+*Cause:    An attempt was made to insert, delete, or update row(s) of a
+           view created with read-only option. DML operations on such views
+           are explicitly prohibited.
+*Action:   Perform the desired DML operation on the view's underlying base
+           table or issue ALTER VIEW ... READ WRITE command to make the
+           view updatable.
+
+More Details :
+https://docs.oracle.com/error-help/db/ora-42399/
+SQL>    -- ORA-42399 (read only view)
+SQL> INSERT INTO vw_active_vehicles (agency_id, plate_number, capacity, status) VALUES (1, 'RAD 999Z', 30, 'MAINTENANCE');
+
+Error starting at line : 73 File @ file:/C:/Users/HP C/3D Objects/aline_20251SEN260_busFareTrack/database/ddl/04_views.sql
+In command -
+INSERT INTO vw_active_vehicles (agency_id, plate_number, capacity, status) VALUES (1, 'RAD 999Z', 30, 'MAINTENANCE')
+Error at Command Line : 73 Column : 13 File @ file:/C:/Users/HP C/3D Objects/aline_20251SEN260_busFareTrack/database/ddl/04_views.sql
+Error report -
+SQL Error: ORA-01402: view WITH CHECK OPTION where-clause violation
+
+https://docs.oracle.com/error-help/db/ora-01402/01402. 00000 -  "view WITH CHECK OPTION where-clause violation"
+*Cause:    An INSERT or UPDATE statement was attempted on a view
+           created with the CHECK OPTION. This would have resulted in the
+           creation of a row that would not satisfy the view's WHERE
+           clause.
+*Action:   Examine the view's WHERE clause in the dictionary
+           table VIEWS. If the current view does not have the CHECK
+           OPTION, then its FROM clause must reference a second view that
+           is defined using the CHECK OPTION. The second view's WHERE
+           clause must also be satisfied by any INSERT or UPDATE
+           statements. To insert the row, it may be necessary to insert
+           it directly into the underlying table, rather than through the
+           view.
+
+More Details :
+https://docs.oracle.com/error-help/db/ora-01402/
+SQL>    -- ORA-01402 (check option)
+SQL> ROLLBACK;
+
+Rollback complete.
+
+SQL> 
+SQL> SELECT view_name, read_only FROM user_views WHERE view_name LIKE 'VW\_%' ESCAPE '\' ORDER BY view_name;
+
+VIEW_NAME                                                                                                                        R
+-------------------------------------------------------------------------------------------------------------------------------- -
+VW_ACTIVE_VEHICLES                                                                                                               N
+VW_AUDIT_SUMMARY                                                                                                                 N
+VW_DAILY_ROUTE_REVENUE                                                                                                           N
+VW_ROUTE_FARE_OVERVIEW                                                                                                           N
+VW_TARIFF_CATALOG                                                                                                                Y
+
+SQL> @@dml/05_staging_load.sql
+SQL> /* =============================================================================
+SQL>   Name:         Uwimana Aline
+SQL>   Student ID:   20251SEN260
+SQL>   Group:        B
+SQL>   Project:      busFareTrack (Public Bus Trip and Fare/Revenue Monitor)
+SQL>   PDB / Schema: b_20251sen260_aline_bft_db / ALINE_ADMIN
+SQL>   Script:       database/dml/05_staging_load.sql
+SQL>   Purpose:      Task 7: create text-only staging tables, cleaning log and reject table; raw files are loaded with SQL*Loader (data/ctl/*.ctl).
+SQL>   ============================================================================= */
+SQL> 
+SQL> SET ECHO ON
+SQL> SET SERVEROUTPUT ON
+SQL> 
+SQL> /* HOW THE RAW DATA GETS IN (choose one):
+SQL>   A) SQL*Loader (recommended): after this script, open a command prompt in data\ctl and run load_all.bat.
+SQL>   B) SQL Developer: right-click each stg_ table > Import Data, pick the file, treat every column as text.
+SQL>   Every staging column is VARCHAR2 so no row can be rejected for a data-type reason. */
+SQL> 
+SQL> CREATE TABLE cleaning_log (
+  2      step_no        NUMBER(3)      CONSTRAINT nn_cleaning_log_step_no NOT NULL,
+  3      table_name     VARCHAR2(30)   CONSTRAINT nn_cleaning_log_table_name NOT NULL,
+  4      step_desc      VARCHAR2(200)  CONSTRAINT nn_cleaning_log_step_desc NOT NULL,
+  5      rows_changed   NUMBER(8)      CONSTRAINT nn_cleaning_log_rows_changed NOT NULL,
+  6      logged_at      TIMESTAMP DEFAULT SYSTIMESTAMP CONSTRAINT nn_cleaning_log_logged_at NOT NULL,
+  7      CONSTRAINT pk_cleaning_log PRIMARY KEY (step_no) USING INDEX TABLESPACE bft_idx
+  8  ) TABLESPACE bft_data;
+
+Error starting at line : 19 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\dml\05_staging_load.sql
+In command -
+CREATE TABLE cleaning_log (
+    step_no        NUMBER(3)      CONSTRAINT nn_cleaning_log_step_no NOT NULL,
+    table_name     VARCHAR2(30)   CONSTRAINT nn_cleaning_log_table_name NOT NULL,
+    step_desc      VARCHAR2(200)  CONSTRAINT nn_cleaning_log_step_desc NOT NULL,
+    rows_changed   NUMBER(8)      CONSTRAINT nn_cleaning_log_rows_changed NOT NULL,
+    logged_at      TIMESTAMP DEFAULT SYSTIMESTAMP CONSTRAINT nn_cleaning_log_logged_at NOT NULL,
+    CONSTRAINT pk_cleaning_log PRIMARY KEY (step_no) USING INDEX TABLESPACE bft_idx
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> CREATE TABLE stg_rejects (
+  2      source_table   VARCHAR2(30)   CONSTRAINT nn_stg_rejects_source_table NOT NULL,
+  3      reject_reason  VARCHAR2(200)  CONSTRAINT nn_stg_rejects_reject_reason NOT NULL,
+  4      row_text       VARCHAR2(500)  CONSTRAINT nn_stg_rejects_row_text NOT NULL,
+  5      rejected_at    TIMESTAMP DEFAULT SYSTIMESTAMP CONSTRAINT nn_stg_rejects_rejected_at NOT NULL
+  6  ) TABLESPACE bft_data;
+
+Error starting at line : 28 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\dml\05_staging_load.sql
+In command -
+CREATE TABLE stg_rejects (
+    source_table   VARCHAR2(30)   CONSTRAINT nn_stg_rejects_source_table NOT NULL,
+    reject_reason  VARCHAR2(200)  CONSTRAINT nn_stg_rejects_reject_reason NOT NULL,
+    row_text       VARCHAR2(500)  CONSTRAINT nn_stg_rejects_row_text NOT NULL,
+    rejected_at    TIMESTAMP DEFAULT SYSTIMESTAMP CONSTRAINT nn_stg_rejects_rejected_at NOT NULL
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> CREATE TABLE stg_agency (
+  2      load_row      NUMBER,
+  3      agency_id     VARCHAR2(500),
+  4      agency_name   VARCHAR2(500),
+  5      agency_url    VARCHAR2(500),
+  6      agency_timezoneVARCHAR2(500)
+  7  ) TABLESPACE bft_data;
+
+Error starting at line : 35 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\dml\05_staging_load.sql
+In command -
+CREATE TABLE stg_agency (
+    load_row      NUMBER,
+    agency_id     VARCHAR2(500),
+    agency_name   VARCHAR2(500),
+    agency_url    VARCHAR2(500),
+    agency_timezoneVARCHAR2(500)
+) TABLESPACE bft_data
+Error report -
+ORA-00902: invalid datatype
+
+https://docs.oracle.com/error-help/db/ora-00902/00902. 00000 -  "invalid datatype"
+*Cause:    The datatype entered in the CREATE or ALTER TABLE
+           statement is not valid.
+*Action:   Correct the syntax.
+SQL> 
+SQL> CREATE TABLE stg_calendar (
+  2      load_row      NUMBER,
+  3      service_id    VARCHAR2(500),
+  4      monday        VARCHAR2(500),
+  5      tuesday       VARCHAR2(500),
+  6      wednesday     VARCHAR2(500),
+  7      thursday      VARCHAR2(500),
+  8      friday        VARCHAR2(500),
+  9      saturday      VARCHAR2(500),
+ 10      sunday        VARCHAR2(500),
+ 11      start_date    VARCHAR2(500),
+ 12      end_date      VARCHAR2(500)
+ 13  ) TABLESPACE bft_data;
+
+Error starting at line : 43 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\dml\05_staging_load.sql
+In command -
+CREATE TABLE stg_calendar (
+    load_row      NUMBER,
+    service_id    VARCHAR2(500),
+    monday        VARCHAR2(500),
+    tuesday       VARCHAR2(500),
+    wednesday     VARCHAR2(500),
+    thursday      VARCHAR2(500),
+    friday        VARCHAR2(500),
+    saturday      VARCHAR2(500),
+    sunday        VARCHAR2(500),
+    start_date    VARCHAR2(500),
+    end_date      VARCHAR2(500)
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> CREATE TABLE stg_routes (
+  2      load_row      NUMBER,
+  3      route_id      VARCHAR2(500),
+  4      agency_id     VARCHAR2(500),
+  5      route_short_nameVARCHAR2(500),
+  6      route_long_nameVARCHAR2(500),
+  7      route_type    VARCHAR2(500),
+  8      route_desc    VARCHAR2(500)
+  9  ) TABLESPACE bft_data;
+
+Error starting at line : 57 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\dml\05_staging_load.sql
+In command -
+CREATE TABLE stg_routes (
+    load_row      NUMBER,
+    route_id      VARCHAR2(500),
+    agency_id     VARCHAR2(500),
+    route_short_nameVARCHAR2(500),
+    route_long_nameVARCHAR2(500),
+    route_type    VARCHAR2(500),
+    route_desc    VARCHAR2(500)
+) TABLESPACE bft_data
+Error report -
+ORA-00902: invalid datatype
+
+https://docs.oracle.com/error-help/db/ora-00902/00902. 00000 -  "invalid datatype"
+*Cause:    The datatype entered in the CREATE or ALTER TABLE
+           statement is not valid.
+*Action:   Correct the syntax.
+SQL> 
+SQL> CREATE TABLE stg_stops (
+  2      load_row      NUMBER,
+  3      stop_id       VARCHAR2(500),
+  4      stop_name     VARCHAR2(500),
+  5      stop_lat      VARCHAR2(500),
+  6      stop_lon      VARCHAR2(500),
+  7      is_named      VARCHAR2(1)
+  8  ) TABLESPACE bft_data;
+
+Error starting at line : 67 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\dml\05_staging_load.sql
+In command -
+CREATE TABLE stg_stops (
+    load_row      NUMBER,
+    stop_id       VARCHAR2(500),
+    stop_name     VARCHAR2(500),
+    stop_lat      VARCHAR2(500),
+    stop_lon      VARCHAR2(500),
+    is_named      VARCHAR2(1)
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> CREATE TABLE stg_fare_attributes (
+  2      load_row      NUMBER,
+  3      fare_id       VARCHAR2(500),
+  4      price         VARCHAR2(500),
+  5      currency_type VARCHAR2(500),
+  6      payment_methodVARCHAR2(500),
+  7      transfers     VARCHAR2(500),
+  8      agency_id     VARCHAR2(500)
+  9  ) TABLESPACE bft_data;
+
+Error starting at line : 76 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\dml\05_staging_load.sql
+In command -
+CREATE TABLE stg_fare_attributes (
+    load_row      NUMBER,
+    fare_id       VARCHAR2(500),
+    price         VARCHAR2(500),
+    currency_type VARCHAR2(500),
+    payment_methodVARCHAR2(500),
+    transfers     VARCHAR2(500),
+    agency_id     VARCHAR2(500)
+) TABLESPACE bft_data
+Error report -
+ORA-00902: invalid datatype
+
+https://docs.oracle.com/error-help/db/ora-00902/00902. 00000 -  "invalid datatype"
+*Cause:    The datatype entered in the CREATE or ALTER TABLE
+           statement is not valid.
+*Action:   Correct the syntax.
+SQL> 
+SQL> CREATE TABLE stg_fare_rules (
+  2      load_row      NUMBER,
+  3      fare_id       VARCHAR2(500),
+  4      route_id      VARCHAR2(500)
+  5  ) TABLESPACE bft_data;
+
+Error starting at line : 86 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\dml\05_staging_load.sql
+In command -
+CREATE TABLE stg_fare_rules (
+    load_row      NUMBER,
+    fare_id       VARCHAR2(500),
+    route_id      VARCHAR2(500)
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> CREATE TABLE stg_trips (
+  2      load_row      NUMBER,
+  3      route_id      VARCHAR2(500),
+  4      service_id    VARCHAR2(500),
+  5      trip_id       VARCHAR2(500),
+  6      direction_id  VARCHAR2(500),
+  7      shape_id      VARCHAR2(500)
+  8  ) TABLESPACE bft_data;
+
+Error starting at line : 92 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\dml\05_staging_load.sql
+In command -
+CREATE TABLE stg_trips (
+    load_row      NUMBER,
+    route_id      VARCHAR2(500),
+    service_id    VARCHAR2(500),
+    trip_id       VARCHAR2(500),
+    direction_id  VARCHAR2(500),
+    shape_id      VARCHAR2(500)
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> CREATE TABLE stg_stop_times (
+  2      load_row      NUMBER,
+  3      trip_id       VARCHAR2(500),
+  4      arrival_time  VARCHAR2(500),
+  5      departure_timeVARCHAR2(500),
+  6      stop_id       VARCHAR2(500),
+  7      stop_sequence VARCHAR2(500)
+  8  ) TABLESPACE bft_data;
+
+Error starting at line : 101 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\dml\05_staging_load.sql
+In command -
+CREATE TABLE stg_stop_times (
+    load_row      NUMBER,
+    trip_id       VARCHAR2(500),
+    arrival_time  VARCHAR2(500),
+    departure_timeVARCHAR2(500),
+    stop_id       VARCHAR2(500),
+    stop_sequence VARCHAR2(500)
+) TABLESPACE bft_data
+Error report -
+ORA-00902: invalid datatype
+
+https://docs.oracle.com/error-help/db/ora-00902/00902. 00000 -  "invalid datatype"
+*Cause:    The datatype entered in the CREATE or ALTER TABLE
+           statement is not valid.
+*Action:   Correct the syntax.
+SQL> 
+SQL> CREATE TABLE stg_frequencies (
+  2      load_row      NUMBER,
+  3      trip_id       VARCHAR2(500),
+  4      start_time    VARCHAR2(500),
+  5      end_time      VARCHAR2(500),
+  6      headway_secs  VARCHAR2(500)
+  7  ) TABLESPACE bft_data;
+
+Error starting at line : 110 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\dml\05_staging_load.sql
+In command -
+CREATE TABLE stg_frequencies (
+    load_row      NUMBER,
+    trip_id       VARCHAR2(500),
+    start_time    VARCHAR2(500),
+    end_time      VARCHAR2(500),
+    headway_secs  VARCHAR2(500)
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> CREATE TABLE stg_vehicles (
+  2      load_row      NUMBER,
+  3      vehicle_id    VARCHAR2(500),
+  4      agency_id     VARCHAR2(500),
+  5      plate_number  VARCHAR2(500),
+  6      capacity      VARCHAR2(500),
+  7      status        VARCHAR2(500)
+  8  ) TABLESPACE bft_data;
+
+Error starting at line : 118 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\dml\05_staging_load.sql
+In command -
+CREATE TABLE stg_vehicles (
+    load_row      NUMBER,
+    vehicle_id    VARCHAR2(500),
+    agency_id     VARCHAR2(500),
+    plate_number  VARCHAR2(500),
+    capacity      VARCHAR2(500),
+    status        VARCHAR2(500)
+) TABLESPACE bft_data
+Error report -
+ORA-00955: name is already used by an existing object
+
+https://docs.oracle.com/error-help/db/ora-00955/00955. 00000 -  "name is already used by an existing object"
+*Cause:    An attempt was made to create a database object (such
+           as a table, view, cluster, index, or synonym) that already
+           existed. A user's database objects must have distinct names.
+*Action:   Enter a unique name for the database object or modify
+           or drop the existing object so it can be reused.
+SQL> 
+SQL> CREATE TABLE stg_trip_runs (
+  2      load_row      NUMBER,
+  3      run_id        VARCHAR2(500),
+  4      trip_id       VARCHAR2(500),
+  5      vehicle_id    VARCHAR2(500),
+  6      run_date      VARCHAR2(500),
+  7      run_status    VARCHAR2(500),
+  8      expected_revenue_rwfVARCHAR2(500)
+  9  ) TABLESPACE bft_data;
+
+Error starting at line : 127 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\dml\05_staging_load.sql
+In command -
+CREATE TABLE stg_trip_runs (
+    load_row      NUMBER,
+    run_id        VARCHAR2(500),
+    trip_id       VARCHAR2(500),
+    vehicle_id    VARCHAR2(500),
+    run_date      VARCHAR2(500),
+    run_status    VARCHAR2(500),
+    expected_revenue_rwfVARCHAR2(500)
+) TABLESPACE bft_data
+Error report -
+ORA-00902: invalid datatype
+
+https://docs.oracle.com/error-help/db/ora-00902/00902. 00000 -  "invalid datatype"
+*Cause:    The datatype entered in the CREATE or ALTER TABLE
+           statement is not valid.
+*Action:   Correct the syntax.
+SQL> 
+SQL> CREATE TABLE stg_fare_transactions (
+  2      load_row      NUMBER,
+  3      txn_id        VARCHAR2(500),
+  4      run_id        VARCHAR2(500),
+  5      fare_id       VARCHAR2(500),
+  6      card_hash     VARCHAR2(500),
+  7      validation_timeVARCHAR2(500),
+  8      amount_rwf    VARCHAR2(500),
+  9      payment_channelVARCHAR2(500),
+ 10      txn_status    VARCHAR2(500)
+ 11  ) TABLESPACE bft_data;
+
+Error starting at line : 137 File @ C:\Users\HP C\3D Objects\aline_20251SEN260_busFareTrack\database\dml\05_staging_load.sql
+In command -
+CREATE TABLE stg_fare_transactions (
+    load_row      NUMBER,
+    txn_id        VARCHAR2(500),
+    run_id        VARCHAR2(500),
+    fare_id       VARCHAR2(500),
+    card_hash     VARCHAR2(500),
+    validation_timeVARCHAR2(500),
+    amount_rwf    VARCHAR2(500),
+    payment_channelVARCHAR2(500),
+    txn_status    VARCHAR2(500)
+) TABLESPACE bft_data
+Error report -
+ORA-00902: invalid datatype
+
+https://docs.oracle.com/error-help/db/ora-00902/00902. 00000 -  "invalid datatype"
+*Cause:    The datatype entered in the CREATE or ALTER TABLE
+           statement is not valid.
+*Action:   Correct the syntax.
+SQL> 
+SQL> -- After running load_all.bat: raw row counts per staging table (compare with the files; header line excluded)
+SQL> SELECT 'stg_agency' AS tbl, COUNT(*) AS rows_loaded FROM stg_agency UNION ALL
+  2  SELECT 'stg_calendar', COUNT(*) FROM stg_calendar UNION ALL
+  3  SELECT 'stg_routes', COUNT(*) FROM stg_routes UNION ALL
+  4  SELECT 'stg_stops', COUNT(*) FROM stg_stops UNION ALL
+  5  SELECT 'stg_fare_attributes', COUNT(*) FROM stg_fare_attributes UNION ALL
+  6  SELECT 'stg_fare_rules', COUNT(*) FROM stg_fare_rules UNION ALL
+  7  SELECT 'stg_trips', COUNT(*) FROM stg_trips UNION ALL
+  8  SELECT 'stg_stop_times', COUNT(*) FROM stg_stop_times UNION ALL
+  9  SELECT 'stg_frequencies', COUNT(*) FROM stg_frequencies UNION ALL
+ 10  SELECT 'stg_vehicles', COUNT(*) FROM stg_vehicles UNION ALL
+ 11  SELECT 'stg_trip_runs', COUNT(*) FROM stg_trip_runs UNION ALL
+ 12  SELECT 'stg_fare_transactions', COUNT(*) FROM stg_fare_transactions;
+
+Error starting at line : 150 File @ file:/C:/Users/HP C/3D Objects/aline_20251SEN260_busFareTrack/database/dml/05_staging_load.sql
+In command -
+SELECT 'stg_agency' AS tbl, COUNT(*) AS rows_loaded FROM stg_agency UNION ALL
+SELECT 'stg_calendar', COUNT(*) FROM stg_calendar UNION ALL
+SELECT 'stg_routes', COUNT(*) FROM stg_routes UNION ALL
+SELECT 'stg_stops', COUNT(*) FROM stg_stops UNION ALL
+SELECT 'stg_fare_attributes', COUNT(*) FROM stg_fare_attributes UNION ALL
+SELECT 'stg_fare_rules', COUNT(*) FROM stg_fare_rules UNION ALL
+SELECT 'stg_trips', COUNT(*) FROM stg_trips UNION ALL
+SELECT 'stg_stop_times', COUNT(*) FROM stg_stop_times UNION ALL
+SELECT 'stg_frequencies', COUNT(*) FROM stg_frequencies UNION ALL
+SELECT 'stg_vehicles', COUNT(*) FROM stg_vehicles UNION ALL
+SELECT 'stg_trip_runs', COUNT(*) FROM stg_trip_runs UNION ALL
+SELECT 'stg_fare_transactions', COUNT(*) FROM stg_fare_transactions
+Error at Command Line : 150 Column : 58 File @ file:/C:/Users/HP C/3D Objects/aline_20251SEN260_busFareTrack/database/dml/05_staging_load.sql
+Error report -
+SQL Error: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/00942. 00000 -  "table or view%s does not exist"
+*Cause:    The specified table or view did not exist, or a synonym
+           pointed to a table or view that did not exist.
+           To find existing user tables and views, query the
+           ALL_TABLES and ALL_VIEWS data dictionary views. Certain
+           privileges may be required to access the table. If an
+           application returned this message, then the table that the
+           application tried to access did not exist in the database, or
+           the application did not have access to it.
+*Action:   Check each of the following
+           - The spelling of the table or view name is correct.
+           - The referenced table or view name does exist.
+           - The synonym points to an existing table or view.
+
+More Details :
+https://docs.oracle.com/error-help/db/ora-00942/
+SQL> PROMPT >>> NOW run data\ctl\load_all.bat in a command prompt, then continue <<<
+>>> NOW run data\ctl\load_all.bat in a command prompt, then continue <<<
+SQL> PAUSE Press ENTER after the SQL*Loader run has finished...

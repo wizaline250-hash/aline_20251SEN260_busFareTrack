@@ -1,4 +1,15 @@
-﻿CONFIGURE CONTROLFILE AUTOBACKUP ON;
+# =============================================================================
+#    Name:         Uwimana Aline
+#    Student ID:   20251SEN260
+#    Group:        B
+#    Project:      busFareTrack (Public Bus Trip and Fare/Revenue Monitor)
+#    PDB / Schema: b_20251sen260_aline_bft_db / ALINE_ADMIN
+#    Script:       database/backup/02_rman_full_backup.rman
+#    Purpose:      RMAN full backup of the PDB (RMAN comment syntax)
+#    =============================================================================
+# 
+
+CONFIGURE CONTROLFILE AUTOBACKUP ON;
 CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 7 DAYS;
 
 RUN {

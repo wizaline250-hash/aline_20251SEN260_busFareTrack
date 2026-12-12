@@ -1,17 +1,16 @@
 /*
-  Name:         UWINAMA Aline
+  Name:         Uwimana Aline
   Student ID:   20251SEN260
   Group:        B
-  Project Name: busFareTrack
+  Project Name: busFareTrack (Public Bus Trip and Fare/Revenue Monitor)
   Script:       05_verify.sql
 */
 
-ALTER SESSION SET CONTAINER = CDB$ROOT;
+ALTER SESSION SET CONTAINER = b_20251sen260_aline_bft_db;
 
+-- Task 5: the HTTPS port is set INSIDE the PDB (55 + last two digits of 20251SEN260 = 5560)
 EXEC DBMS_XDB_CONFIG.SETHTTPSPORT(5560);
 SELECT DBMS_XDB_CONFIG.GETHTTPSPORT AS https_port FROM dual;
-
-ALTER SESSION SET CONTAINER = b_20251sen260_aline_bft_db;
 
 SELECT SYS_CONTEXT('USERENV', 'CON_NAME') AS current_pdb,
        SYS_CONTEXT('USERENV', 'SESSION_USER') AS current_user,

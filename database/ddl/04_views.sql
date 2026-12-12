@@ -1,113 +1,76 @@
-﻿-- =============================================================================
--- Project: busFareTrack (Kigali Transit & Bus Fare Monitoring System)
--- PDB:     b_20251sen260_aline_bft_db
--- Schema:  ALINE_ADMIN
--- File:    database/ddl/04_views.sql
--- Purpose: Create operational reporting, aggregated summary, and guarded views
--- =============================================================================
+/* =============================================================================
+   Name:         Uwimana Aline
+   Student ID:   20251SEN260
+   Group:        B
+   Project:      busFareTrack (Public Bus Trip and Fare/Revenue Monitor)
+   PDB / Schema: b_20251sen260_aline_bft_db / ALINE_ADMIN
+   Script:       database/ddl/04_views.sql
+   Purpose:      Task 6: four views - reporting join, GROUP BY summary, WITH READ ONLY and WITH CHECK OPTION - each queried at the end.
+   ============================================================================= */
 
-SET SERVEROUTPUT ON;
+SET ECHO ON
+SET LINESIZE 180
+SET PAGESIZE 60
 
-CREATE OR REPLACE VIEW vw_kigali_route_fare_details AS
-SELECT a.agency_id,
-       a.agency_name,
+-- 1) REPORTING VIEW: joins agency, route, fare rule and fare tier into one readable list (used by managers and the dashboard)
+CREATE OR REPLACE VIEW vw_route_fare_overview AS
+SELECT a.agency_name,
        r.route_id,
        r.route_short_name,
        r.route_long_name,
-       r.route_type,
-       r.is_active,
-       fr.fare_rule_id,
-       fr.origin_id,
-       fr.destination_id,
-       fr.contains_id,
+       r.route_desc,
        fa.fare_id,
-       fa.price           AS fare_rwf,
-       fa.currency_type,
-       fa.payment_method,
-       fa.transfers,
-       fa.transfer_duration,
-       fa.effective_from
-FROM routes r
-JOIN agency a
-  ON r.agency_id = a.agency_id
-LEFT JOIN fare_rules fr
-  ON fr.route_id = r.route_id
-LEFT JOIN fare_attributes fa
-  ON fa.fare_id = fr.fare_id;
+       fa.price     AS fare_rwf,
+       fa.transfers
+FROM   routes r
+JOIN   agency a            ON a.agency_id = r.agency_id
+LEFT JOIN fare_rules fr    ON fr.route_id = r.route_id
+LEFT JOIN fare_attributes fa ON fa.fare_id = fr.fare_id;
 
-CREATE OR REPLACE VIEW vw_agency_fare_summary AS
-SELECT a.agency_id,
-       a.agency_name,
-       COUNT(DISTINCT r.route_id)                  AS total_routes,
-       COUNT(DISTINCT t.trip_id)                   AS total_scheduled_trips,
-       COUNT(DISTINCT st.stop_id)                  AS stops_served,
-       COUNT(DISTINCT fa.fare_id)                  AS fare_tiers_count,
-       ROUND(MIN(fa.price), 2)                     AS min_fare_rwf,
-       ROUND(AVG(fa.price), 2)                     AS avg_fare_rwf,
-       ROUND(MAX(fa.price), 2)                     AS max_fare_rwf
-FROM agency a
-LEFT JOIN routes r
-  ON r.agency_id = a.agency_id
-LEFT JOIN trips t
-  ON t.route_id = r.route_id
-LEFT JOIN stop_times st
-  ON st.trip_id = t.trip_id
-LEFT JOIN fare_attributes fa
-  ON fa.agency_id = a.agency_id
-GROUP BY a.agency_id,
-         a.agency_name;
-
-CREATE OR REPLACE VIEW vw_trip_stop_schedule AS
-SELECT t.trip_id,
+-- 2) SUMMARY VIEW (GROUP BY): expected vs collected revenue per day and route. Fares are totalled per run first
+--    so a run's expected revenue is not counted once per tap.
+CREATE OR REPLACE VIEW vw_daily_route_revenue AS
+SELECT tr.run_date,
+       t.route_id,
        r.route_short_name,
-       r.route_long_name,
-       t.direction_id,
-       t.trip_headsign,
-       c.service_id,
-       c.start_date,
-       c.end_date,
-       st.stop_sequence,
-       s.stop_id,
-       s.stop_name,
-       s.zone_id,
-       st.arrival_time,
-       st.departure_time,
-       st.shape_dist_traveled
-FROM stop_times st
-JOIN trips t
-  ON st.trip_id = t.trip_id
-JOIN routes r
-  ON t.route_id = r.route_id
-JOIN calendar c
-  ON t.service_id = c.service_id
-JOIN stops s
-  ON st.stop_id = s.stop_id;
+       COUNT(tr.run_id)                         AS run_count,
+       SUM(tr.expected_revenue_rwf)             AS expected_rwf,
+       SUM(NVL(f.collected_rwf, 0))             AS actual_rwf,
+       SUM(NVL(f.taps, 0))                      AS valid_taps,
+       SUM(NVL(f.collected_rwf, 0)) - SUM(tr.expected_revenue_rwf) AS variance_rwf
+FROM   trip_runs tr
+JOIN   trips  t ON t.trip_id  = tr.trip_id
+JOIN   routes r ON r.route_id = t.route_id
+LEFT JOIN (SELECT run_id, SUM(amount_rwf) AS collected_rwf, COUNT(*) AS taps
+           FROM   fare_transactions
+           WHERE  txn_status = 'VALID'
+           GROUP  BY run_id) f ON f.run_id = tr.run_id
+WHERE  tr.run_status <> 'CANCELLED'
+GROUP  BY tr.run_date, t.route_id, r.route_short_name;
 
-CREATE OR REPLACE VIEW vw_rwf_tariff_catalog AS
-SELECT fare_id,
-       agency_id,
-       price,
-       currency_type,
-       payment_method,
-       transfers,
-       transfer_duration,
-       effective_from
-FROM fare_attributes
-WHERE currency_type = 'RWF'
+-- 3) PROTECTED VIEW - WITH READ ONLY: managers and the dashboard may look at tariffs but never change them through this view.
+CREATE OR REPLACE VIEW vw_tariff_catalog AS
+SELECT fare_id, agency_id, price AS price_rwf, payment_method, transfers
+FROM   fare_attributes
 WITH READ ONLY;
 
-CREATE OR REPLACE VIEW vw_active_kigali_routes AS
-SELECT route_id,
-       agency_id,
-       route_short_name,
-       route_long_name,
-       route_type,
-       is_active
-FROM routes
-WHERE is_active IN ('Y', 'N')
-WITH CHECK OPTION;
+-- 4) PROTECTED VIEW - WITH CHECK OPTION: data-entry staff may register buses only as IN_SERVICE through this view;
+--    inserting or updating a row so that it falls outside the WHERE clause is rejected (ORA-01402).
+CREATE OR REPLACE VIEW vw_active_vehicles AS
+SELECT vehicle_id, agency_id, plate_number, capacity, status
+FROM   vehicles
+WHERE  status = 'IN_SERVICE'
+WITH CHECK OPTION CONSTRAINT ck_vw_active_vehicles_status;
 
-SELECT view_name,
-       read_only
-FROM user_views
-ORDER BY view_name;
+-- ===== query every view and keep the output as evidence =====
+SELECT * FROM vw_route_fare_overview ORDER BY agency_name, route_short_name FETCH FIRST 10 ROWS ONLY;
+SELECT * FROM vw_daily_route_revenue ORDER BY run_date, route_short_name FETCH FIRST 10 ROWS ONLY;
+SELECT * FROM vw_tariff_catalog ORDER BY fare_id FETCH FIRST 10 ROWS ONLY;
+SELECT * FROM vw_active_vehicles ORDER BY vehicle_id FETCH FIRST 10 ROWS ONLY;
+
+-- proof that the two protected views really protect:
+INSERT INTO vw_tariff_catalog (fare_id, agency_id, price_rwf, payment_method, transfers) VALUES (9999, 1, 100, 0, 0);   -- ORA-42399 (read only view)
+INSERT INTO vw_active_vehicles (agency_id, plate_number, capacity, status) VALUES (1, 'RAD 999Z', 30, 'MAINTENANCE');   -- ORA-01402 (check option)
+ROLLBACK;
+
+SELECT view_name, read_only FROM user_views WHERE view_name LIKE 'VW\_%' ESCAPE '\' ORDER BY view_name;

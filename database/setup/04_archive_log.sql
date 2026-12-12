@@ -1,8 +1,8 @@
 /*
-  Name:         UWINAMA Aline
+  Name:         Uwimana Aline
   Student ID:   20251SEN260
   Group:        B
-  Project Name: busFareTrack
+  Project Name: busFareTrack (Public Bus Trip and Fare/Revenue Monitor)
   Script:       04_archive_log.sql
 
   Why ARCHIVELOG cannot be enabled for a single PDB:

@@ -82,3 +82,23 @@ Every non-key attribute depends solely on its table's primary key (`PK`), with n
 | `stop_times.txt`: `trip_id`, `stop_sequence` | `STOP_TIMES.trip_id`, `STOP_TIMES.stop_sequence` | Required (Composite PK) | Convert to numbers; enforce `stop_sequence > 0` |
 | `stop_times.txt`: `stop_id` | `STOP_TIMES.stop_id` | Required (FK) | Convert to number; link to `STOPS.stop_id` |
 | `stop_times.txt`: `arrival_time`, `departure_time` | `STOP_TIMES.arrival_time`, `STOP_TIMES.departure_time` | Required | Parse and validate time format (`HH:MI:SS`) |
+
+---
+
+## Additions made in Phase IV (completing the field mapping)
+The mapping above covered five of the nine loaded files. The rest, plus the files that are not loaded:
+
+| Raw File & Column | Target Table.Column | Required / Unique | Conversion / Cleaning note |
+| :--- | :--- | :--- | :--- |
+| `agency.txt`: `agency_id`, `agency_name` | `AGENCY.agency_id`, `agency_name` | PK / Unique | text -> NUMBER; trim |
+| `agency.txt`: `agency_url`, `agency_timezone` | `AGENCY.agency_url`, `agency_timezone` | Optional / Required (DEFAULT) | blank url stays NULL; blank timezone -> `Africa/Kigali` (3 rows) |
+| `calendar.txt`: `service_id`, `monday`..`sunday` | `CALENDAR.service_id`, day flags | PK / Required | text -> NUMBER (0/1) |
+| `calendar.txt`: `start_date`, `end_date` | `CALENDAR.start_date`, `end_date` | Required | text `YYYYMMDD` -> DATE |
+| `calendar_dates.txt` (all columns) | not loaded | - | file has no rows |
+| `trips.txt`: `trip_id`, `route_id`, `service_id`, `direction_id` | `TRIPS.*` | PK / FK / FK / Required | text -> NUMBER; check parents exist |
+| `trips.txt`: `shape_id` | `TRIPS.shape_id` | Optional | text -> NUMBER; no FK because shapes are not loaded |
+| `frequencies.txt`: `trip_id`, `start_time`, `end_time`, `headway_secs` | `FREQUENCIES.*` | PK(trip_id,start_time) | times stay `HH:MI:SS` text; headway text -> NUMBER |
+| `shapes.txt` (all columns) | **dropped** | - | 135,640 map points only draw the route line; no business question needs them |
+| `stops.txt`: `stop_name` | `STOPS.stop_name`, `STOPS.is_named` | Required | "Unknown" -> "Unnamed stop <id>" with `is_named = 'N'`; others Initcap |
+
+**Correction to the 3NF section:** the real feed has `trips.service_id` -> `CALENDAR` (needed because trips follow weekday/weekend patterns) and `frequencies.txt`, so the final model has 9 GTFS tables, not 7. The simulated operational tables (`VEHICLES`, `TRIP_RUNS`, `FARE_TRANSACTIONS`) were added in Phase IV: `TRIP_RUNS` exists because one scheduled trip runs on many dates with different buses (removing a partial dependency that would appear if run date and bus were stored in `TRIPS`).

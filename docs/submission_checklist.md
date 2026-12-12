@@ -1,26 +1,40 @@
-﻿# Final Verification Checklist — aline_20251SEN260_busFareTrack
+# Submission checklist - busFareTrack (tick only what you have really done)
 
-## Core Files
-- [x] `README.md`
-- [x] `docs/data_dictionary.md`
-- [x] `docs/research/research_log.md`
-- [x] `docs/apex_dashboard_guide.md`
-- [x] `database/ddl/01_create_tables.sql`
-- [x] `database/ddl/02_constraints.sql`
-- [x] `database/dml/01_load_sample_data.sql`
-- [x] `database/plsql/01_bus_revenue_pkg.sql`
-- [x] `database/tests/test_bus_revenue_pkg.sql`
-- [x] `database/backup/01_check_archivelog.sql`
-- [x] `database/backup/02_rman_full_backup.rman`
-- [x] `queries/revenue_leakage_queries.sql`
-- [x] `queries/apex_dashboard_queries.sql`
-- [x] `database/run_all.sql`
+## Phase I
+- [ ] Draw.io diagram published, link tested in incognito, link pasted in README (section "Phase I")
+- [x] `docs/business_process/business_process_diagram.pdf` and `business_process_explanation.pdf`
 
-## Screenshots to Confirm in `screenshots/`
-- [ ] `01_pdb_verify.png` — PDB `B_20251SEN260_ALINE_BFT_DB` and `ALINE_ADMIN` verified
-- [ ] `02_tablespaces.png` — `BFT_DATA`, `BFT_IDX`, and `BFT_TEMP` online
-- [ ] `03_em_or_dba.png` — EM Express (`https://localhost:5560/em`) or SQL Developer DBA view
-- [ ] `04_tables_constraints.png` — 8 core tables in `BFT_DATA` and named constraints enabled
-- [ ] `05_gtfs_row_counts.png` — Row counts across loaded tables
-- [ ] `06_constraint_tests.png` — Constraint, trigger, and `bus_revenue_pkg` test outputs
-- [ ] `07_plsql_package_audit.png` — `DAILY_REVENUE`, `REVENUE_ALERTS`, and `AUDIT_LOG` results
+## Phase II
+- [x] Raw data in `data/raw/` (5,826 records in loaded files), untouched
+- [x] `data/dataset_card.md` with counts (confirm licence text)
+- [x] `docs/design/normalization.md` (+ completed field mapping)
+- [ ] **`docs/design/erd.png` in crow's-foot notation** (the old `erd.drawio.png` is Chen notation with diamonds and shows only 6 tables) + the editable source file
+
+## Phase III
+- [ ] Replace `<CDB_SEED_PATH>` / `<datafile_path>` in `01_create_pdb.sql` and `03_tablespaces.sql`
+- [ ] Screenshot: connected AS `ALINE_ADMIN` (old one shows `SYS`)
+- [ ] Screenshot: tablespaces **with PDB name** (old one has none)
+- [ ] Screenshot: EM Express **tablespaces page** at https://localhost:5560/em
+- [ ] Screenshot: archive log mode query
+
+## Phase IV
+- [ ] ERD matches `docs/design/data_dictionary.md` (relationship table in section 4)
+- [ ] Screens of: 02_constraints status, 08_constraint_tests, 09_cascade_tests, 11_index_plan_demo (before/after), 04_views output, `cleaning_log`, 10_validation
+- [ ] Row counts 100-500+ shown for the main tables
+
+## Phase V
+- [ ] `plsql/00_run_all.sql` -> `user_objects` all VALID and `user_errors` empty (screenshot)
+- [ ] `tests/00..04` all PASS (screenshots) + `tests/test_results_recorded.txt`
+- [ ] Window-function results (screenshot of `plsql/analytics/01_window_functions.sql`)
+
+## Phase VI
+- [ ] Triggers created, holidays seeded, roles/users created
+- [ ] `tests/phase6/10_rule_tests.sql` screenshots (weekday denied x3, weekend allowed, holiday denied)
+- [ ] `queries/audit_log_queries.sql` screenshot
+- [ ] `trace/tkprof_txn1.txt` and `tkprof_txn2.txt` generated
+- [ ] `plsql/security/03_sqli_and_access_tests.sql` screenshots
+- [ ] `docs/phase6_report.pdf` finished (fill section 4 table and section 8 feedback)
+
+## All phases
+- [ ] Every script starts with the header (name, ID, group, project) - done for all scripts here
+- [ ] Group letter in headers and PDB name is the one your instructor assigned
